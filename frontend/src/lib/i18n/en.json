@@ -1,0 +1,34 @@
+{
+  "brand": {
+    "name": "StoryMapApp"
+  },
+  "nav": {
+    "home": "Home",
+    "bookmarks": "Bookmarks",
+    "writeStory": "+ Write Story",
+    "moderation": "Moderation",
+    "login": "Log In",
+    "register": "Sign Up",
+    "profile": "Profile",
+    "logout": "Logout",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "accountMenu": "Account menu"
+  },
+  "theme": {
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  },
+  "lang": {
+    "switchLabel": "Switch interface language"
+  },
+  "logoutModal": {
+    "title": "Log out of your account?",
+    "description": "You will be signed out of your current session and will need to log in again to access account features.",
+    "confirm": "Yes, Logout",
+    "cancel": "Cancel"
+  },
+  "homePlaceholder": {
+    "subtitle": "Editorial Travel Journal — Discover authentic stories and local perspectives across the world map."
+  }
+}

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { Navbar } from '@/components/layout/Navbar';
+import { I18nProvider } from '@/components/providers/I18nProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { ToastProvider } from '@/components/ui/Toast';
 import './globals.css';
@@ -31,7 +33,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="min-h-screen antialiased">
         <ThemeProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <I18nProvider>
+            <ToastProvider>
+              <Navbar />
+              {children}
+            </ToastProvider>
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </html>

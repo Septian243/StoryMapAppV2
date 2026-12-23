@@ -1,15 +1,16 @@
-import { ThemeToggle } from '@/components/layout/ThemeToggle';
+'use client';
+
+import { useI18n } from '@/components/providers/I18nProvider';
 
 export default function HomePage() {
+  const { messages } = useI18n();
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col items-center justify-center gap-6 px-4 text-center">
+    <main className="mx-auto flex min-h-[calc(100vh-68px)] max-w-5xl flex-col items-center justify-center gap-4 px-4 text-center">
       <h1 className="font-serif text-4xl font-semibold tracking-tight text-text-primary">
-        StoryMapApp
+        {messages.brand.name}
       </h1>
-      <p className="max-w-md text-base text-text-secondary">
-        Editorial Travel Journal — Light &amp; Dark Design System Ready.
-      </p>
-      <ThemeToggle />
+      <p className="max-w-lg text-base text-text-secondary">{messages.homePlaceholder.subtitle}</p>
     </main>
   );
 }

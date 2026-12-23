@@ -1,0 +1,34 @@
+{
+  "brand": {
+    "name": "StoryMapApp"
+  },
+  "nav": {
+    "home": "Beranda",
+    "bookmarks": "Bookmarks",
+    "writeStory": "+ Tulis Cerita",
+    "moderation": "Moderasi",
+    "login": "Masuk",
+    "register": "Daftar",
+    "profile": "Profil",
+    "logout": "Logout",
+    "openMenu": "Buka menu navigasi",
+    "closeMenu": "Tutup menu navigasi",
+    "accountMenu": "Menu akun"
+  },
+  "theme": {
+    "switchToLight": "Ganti ke mode terang",
+    "switchToDark": "Ganti ke mode gelap"
+  },
+  "lang": {
+    "switchLabel": "Ganti bahasa antarmuka"
+  },
+  "logoutModal": {
+    "title": "Keluar dari akun?",
+    "description": "Kamu akan keluar dari sesi saat ini dan perlu masuk kembali untuk mengakses fitur akun.",
+    "confirm": "Ya, Logout",
+    "cancel": "Batal"
+  },
+  "homePlaceholder": {
+    "subtitle": "Jurnal Perjalanan Editorial — Jelajahi kisah otentik dan sudut pandang lokal dari berbagai lokasi di peta dunia."
+  }
+}
