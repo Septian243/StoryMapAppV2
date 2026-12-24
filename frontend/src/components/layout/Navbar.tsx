@@ -2,7 +2,7 @@
 
 import { ChevronDown, Compass, Menu } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { LangToggle } from '@/components/layout/LangToggle';
 import { MobileDrawer } from '@/components/layout/MobileDrawer';
@@ -27,10 +27,13 @@ function getInitials(name: string): string {
     .join('');
 }
 
+const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
+
 export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: NavbarProps) {
   const { messages } = useI18n();
   const auth = useOptionalAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const user = userProp !== undefined ? userProp : (auth?.user ?? null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -86,11 +89,15 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
     }
   };
 
+  if (AUTH_ROUTES.some((route) => pathname === route || pathname?.startsWith(`${route}/`))) {
+    return null;
+  }
+
   return (
     <>
       {/* Desktop Sticky Top Navbar (68px) */}
       <header
-        className={`sticky top-0 z-40 hidden h-[68px] transition-colors duration-200 md:block ${
+        className={`animate-navbar-enter sticky top-0 z-40 hidden h-[68px] transition-colors duration-200 md:block ${
           isScrolled
             ? 'border-b border-border-subtle bg-glass backdrop-blur-md'
             : 'border-b border-transparent bg-transparent'
@@ -232,7 +239,7 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
       </header>
 
       {/* Mobile Top Bar (56px) */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border-subtle bg-glass px-4 backdrop-blur-md md:hidden">
+      <header className="animate-navbar-enter sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border-subtle bg-glass px-4 backdrop-blur-md md:hidden">
         <Link href="/" className="flex items-center gap-2 text-text-primary">
           <Compass className="h-5 w-5 text-accent" aria-hidden="true" />
           <span className="font-serif text-lg font-semibold tracking-tight">

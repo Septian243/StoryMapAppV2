@@ -33,6 +33,53 @@
   },
   "auth": {
     "redirectNotice": "Silakan masuk terlebih dahulu untuk melanjutkan ke halaman yang kamu tuju.",
+    "badge": {
+      "login": "Masuk",
+      "register": "Daftar",
+      "forgotPassword": "Lupa Password",
+      "resetPassword": "Reset Password"
+    },
+    "eyebrow": {
+      "login": "selamat datang kembali",
+      "register": "mulai perjalanan",
+      "forgotPassword": "pemulihan akun",
+      "resetPassword": "keamanan akun"
+    },
+    "headline": {
+      "login": "Masuk kembali ke jurnal perjalananmu",
+      "register": "Mulai menulis jejakmu",
+      "forgotPassword": "Pulihkan akses ke peta ceritamu",
+      "resetPassword": "Buat kata sandi baru yang kuat"
+    },
+    "footer": {
+      "tagline": "Jurnal Perjalanan & Peta Cerita Interaktif",
+      "backToHome": "Jelajahi Peta"
+    },
+    "editorialQuote": "Setiap sudut bumi menyimpan kisah yang layak dikenang di atas peta.",
+    "formHeading": {
+      "login": "Masuk",
+      "register": "Daftar",
+      "forgotPassword": "Lupa Password",
+      "resetPassword": "Atur Ulang Password"
+    },
+    "photoPanel": {
+      "login": {
+        "title": "Lanjutkan ceritamu.",
+        "subtitle": "Peta dan catatan perjalananmu sudah menunggu."
+      },
+      "register": {
+        "title": "Mulai menulis jejakmu.",
+        "subtitle": "Tandai tempat yang pernah disinggahi dan simpan ceritanya di peta."
+      },
+      "forgotPassword": {
+        "title": "Pulihkan aksesmu.",
+        "subtitle": "Kami akan membantumu kembali ke peta ceritamu."
+      },
+      "resetPassword": {
+        "title": "Amankan akunmu.",
+        "subtitle": "Buat kata sandi baru untuk melanjutkan perjalananmu."
+      }
+    },
     "fields": {
       "name": "Nama Lengkap",
       "namePlaceholder": "Contoh: Nadia Putri",
@@ -57,6 +104,30 @@
       "lowercase": "Mengandung huruf kecil (a-z)",
       "number": "Mengandung angka (0-9)",
       "symbol": "Mengandung simbol (!@#$...)"
+    },
+    "passwordPills": {
+      "minLength": "8+ karakter",
+      "uppercase": "A-Z",
+      "lowercase": "a-z",
+      "number": "0-9",
+      "symbol": "Simbol"
+    },
+    "passwordStrength": {
+      "emptyHint": "Min. 8 karakter: huruf besar, kecil, angka & simbol.",
+      "missingPrefix": "Kurang:",
+      "strong": "Semua syarat terpenuhi ✓",
+      "status": {
+        "weak": "Lemah",
+        "medium": "Sedang",
+        "strong": "Kuat"
+      },
+      "items": {
+        "minLength": "8+ karakter",
+        "uppercase": "huruf besar",
+        "lowercase": "huruf kecil",
+        "number": "angka",
+        "symbol": "simbol"
+      }
     },
     "validation": {
       "required": "Semua kolom wajib diisi.",

@@ -33,6 +33,53 @@
   },
   "auth": {
     "redirectNotice": "Please log in first to continue to the page you requested.",
+    "badge": {
+      "login": "Sign in",
+      "register": "Sign up",
+      "forgotPassword": "Recovery",
+      "resetPassword": "Reset"
+    },
+    "eyebrow": {
+      "login": "welcome back",
+      "register": "begin your journey",
+      "forgotPassword": "account recovery",
+      "resetPassword": "account security"
+    },
+    "headline": {
+      "login": "Return to your travel journal",
+      "register": "Start mapping your stories",
+      "forgotPassword": "Recover access to your story map",
+      "resetPassword": "Create a strong new password"
+    },
+    "footer": {
+      "tagline": "Editorial Travel Journal & Interactive Story Map",
+      "backToHome": "Explore Map"
+    },
+    "editorialQuote": "Every corner of the earth holds a story worth remembering on the map.",
+    "formHeading": {
+      "login": "Sign In",
+      "register": "Create Account",
+      "forgotPassword": "Forgot Password",
+      "resetPassword": "Reset Password"
+    },
+    "photoPanel": {
+      "login": {
+        "title": "Continue your story.",
+        "subtitle": "Your map and travel notes are waiting."
+      },
+      "register": {
+        "title": "Start mapping your journey.",
+        "subtitle": "Pin the places you've been and keep their stories on the map."
+      },
+      "forgotPassword": {
+        "title": "Recover your access.",
+        "subtitle": "We will help you get back to your story map."
+      },
+      "resetPassword": {
+        "title": "Secure your account.",
+        "subtitle": "Create a new password to continue your journey."
+      }
+    },
     "fields": {
       "name": "Full Name",
       "namePlaceholder": "Example: Nadia Putri",
@@ -57,6 +104,30 @@
       "lowercase": "Contains a lowercase letter (a-z)",
       "number": "Contains a number (0-9)",
       "symbol": "Contains a symbol (!@#$...)"
+    },
+    "passwordPills": {
+      "minLength": "8+ chars",
+      "uppercase": "A-Z",
+      "lowercase": "a-z",
+      "number": "0-9",
+      "symbol": "Symbol"
+    },
+    "passwordStrength": {
+      "emptyHint": "Min. 8 chars: uppercase, lowercase, number & symbol.",
+      "missingPrefix": "Missing:",
+      "strong": "All requirements met ✓",
+      "status": {
+        "weak": "Weak",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "items": {
+        "minLength": "8+ chars",
+        "uppercase": "uppercase",
+        "lowercase": "lowercase",
+        "number": "number",
+        "symbol": "symbol"
+      }
     },
     "validation": {
       "required": "All fields are required.",

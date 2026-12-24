@@ -9,19 +9,20 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  apiFetch,
   clearStoredToken,
   getStoredToken,
   setStoredToken,
 } from '@/lib/api';
+import {
+  getMeApi,
+  loginApi,
+  logoutApi,
+  registerApi,
+  type RegisterPayload,
+} from '@/lib/api/auth.api';
 import type { AuthUser } from '@/types/user';
 
-export interface RegisterPayload {
-  name: string;
-  username: string;
-  email: string;
-  password: string;
-}
+export type { RegisterPayload };
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -51,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setToken(storedToken);
     try {
-      const data = await apiFetch<{ user: AuthUser }>('/auth/me', { token: storedToken });
+      const data = await getMeApi(storedToken);
       setUser(data.user);
     } catch {
       clearStoredToken();
@@ -67,11 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshUser]);
 
   const login = useCallback(async (identifier: string, password: string): Promise<AuthUser> => {
-    const data = await apiFetch<{ token: string; user: AuthUser }>('/auth/login', {
-      method: 'POST',
-      token: null,
-      body: JSON.stringify({ identifier, password }),
-    });
+    const data = await loginApi(identifier, password);
     setStoredToken(data.token);
     setToken(data.token);
     setUser(data.user);
@@ -79,11 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(async (payload: RegisterPayload): Promise<AuthUser> => {
-    const data = await apiFetch<{ user: AuthUser }>('/auth/register', {
-      method: 'POST',
-      token: null,
-      body: JSON.stringify(payload),
-    });
+    const data = await registerApi(payload);
     return data.user;
   }, []);
 
@@ -91,10 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const currentToken = getStoredToken();
     if (currentToken) {
       try {
-        await apiFetch<{ message: string }>('/auth/logout', {
-          method: 'POST',
-          token: currentToken,
-        });
+        await logoutApi(currentToken);
       } catch {
         // Ignore network errors during logout; clear local session regardless.
       }

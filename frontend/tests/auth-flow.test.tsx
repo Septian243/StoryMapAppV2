@@ -23,10 +23,11 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => mockState.searchParams,
 }));
 
-import ForgotPasswordPage from '@/app/forgot-password/page';
-import LoginPage from '@/app/login/page';
-import RegisterPage from '@/app/register/page';
-import ResetPasswordPage from '@/app/reset-password/page';
+import ForgotPasswordPage from '@/app/(auth)/forgot-password/page';
+import LoginPage from '@/app/(auth)/login/page';
+import RegisterPage from '@/app/(auth)/register/page';
+import ResetPasswordPage from '@/app/(auth)/reset-password/page';
+import { AuthCardLayout } from '@/components/auth/AuthCardLayout';
 import { RouteGuard } from '@/components/auth/RouteGuard';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { I18nProvider } from '@/components/providers/I18nProvider';
@@ -110,7 +111,7 @@ describe('Auth Pages & Role Route Guard', () => {
     });
   });
 
-  it('registers user, stays on /register, resets form, and shows success toast', async () => {
+  it('registers user, resets form, shows success toast, and navigates to /login with email', async () => {
     const user = userEvent.setup();
 
     server.use(
@@ -166,7 +167,7 @@ describe('Auth Pages & Role Route Guard', () => {
     expect(emailInput.value).toBe('');
     expect(passwordInput.value).toBe('');
     expect(confirmInput.value).toBe('');
-    expect(replaceMock).not.toHaveBeenCalled();
+    expect(pushMock).toHaveBeenCalledWith('/login?email=budi%40example.com');
   });
 
   it('submits forgot-password and reset-password forms cleanly', async () => {
@@ -272,5 +273,39 @@ describe('Auth Pages & Role Route Guard', () => {
 
     expect(await screen.findByText('Protected Add Content')).toBeInTheDocument();
     expect(replaceMock).not.toHaveBeenCalled();
+  });
+
+  it('slides photo overlay smoothly between /login and /register in AuthCardLayout', () => {
+    mockState.pathname = '/login';
+    const { rerender } = renderWithProviders(
+      <AuthCardLayout>
+        <div>Form Body</div>
+      </AuthCardLayout>,
+    );
+
+    expect(screen.getByText('Lanjutkan ceritamu.')).toBeInTheDocument();
+    expect(screen.getByTestId('auth-photo-panel').className).toContain(
+      'lg:[transform:translate3d(150%,0,0)]',
+    );
+
+    mockState.pathname = '/register';
+    rerender(
+      <ThemeProvider>
+        <I18nProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <AuthCardLayout>
+                <div>Form Body</div>
+              </AuthCardLayout>
+            </AuthProvider>
+          </ToastProvider>
+        </I18nProvider>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('Mulai menulis jejakmu.')).toBeInTheDocument();
+    expect(screen.getByTestId('auth-photo-panel').className).toContain(
+      'lg:[transform:translate3d(0,0,0)]',
+    );
   });
 });

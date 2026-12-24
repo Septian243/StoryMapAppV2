@@ -1,12 +1,13 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { AuthCardLayout } from '@/components/auth/AuthCardLayout';
 import { useI18n } from '@/components/providers/I18nProvider';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { ApiError, apiFetch } from '@/lib/api';
+import { ApiError } from '@/lib/api';
+import { forgotPasswordApi } from '@/lib/api/auth.api';
 
 export default function ForgotPasswordPage() {
   const { messages } = useI18n();
@@ -26,11 +27,7 @@ export default function ForgotPasswordPage() {
 
     setIsSubmitting(true);
     try {
-      await apiFetch<{ message: string }>('/auth/forgot-password', {
-        method: 'POST',
-        token: null,
-        body: JSON.stringify({ email: email.trim() }),
-      });
+      await forgotPasswordApi(email.trim());
       setIsSent(true);
       setEmail('');
     } catch (err) {
@@ -45,15 +42,10 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <AuthCardLayout>
-      <div className="mb-6">
-        <h1 className="font-serif text-2xl font-semibold text-text-primary">
-          {messages.auth.forgotPassword.title}
-        </h1>
-        <p className="mt-1.5 text-sm text-text-secondary">
-          {messages.auth.forgotPassword.subtitle}
-        </p>
-      </div>
+    <div className="w-full">
+      <h1 className="mb-6 text-center font-serif text-2xl font-semibold tracking-tight text-text-primary sm:text-[28px]">
+        {messages.auth.formHeading.forgotPassword}
+      </h1>
 
       {isSent && (
         <div
@@ -73,8 +65,9 @@ export default function ForgotPasswordPage() {
         </div>
       )}
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
+      <form onSubmit={(e) => void handleSubmit(e)} className="w-full space-y-4" noValidate>
         <Input
+          appearance="editorial"
           type="email"
           label={messages.auth.fields.email}
           placeholder={messages.auth.fields.emailPlaceholder}
@@ -84,16 +77,17 @@ export default function ForgotPasswordPage() {
           required
         />
 
-        <Button type="submit" className="w-full" isLoading={isSubmitting}>
-          {messages.auth.forgotPassword.submit}
+        <Button type="submit" className="w-full rounded-xl transition-all duration-200" isLoading={isSubmitting}>
+          <span>{messages.auth.forgotPassword.submit}</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
-      </form>
 
-      <p className="mt-6 text-center text-sm">
-        <Link href="/login" className="font-medium text-accent hover:underline">
-          {messages.auth.forgotPassword.backToLogin}
-        </Link>
-      </p>
-    </AuthCardLayout>
+        <p className="pt-1 text-center text-sm">
+          <Link href="/login" className="font-medium text-accent hover:underline">
+            {messages.auth.forgotPassword.backToLogin}
+          </Link>
+        </p>
+      </form>
+    </div>
   );
 }

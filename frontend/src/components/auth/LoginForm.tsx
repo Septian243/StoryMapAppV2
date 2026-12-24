@@ -1,9 +1,9 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useState, type FormEvent } from 'react';
-import { AuthCardLayout } from '@/components/auth/AuthCardLayout';
+import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useI18n } from '@/components/providers/I18nProvider';
 import { Button } from '@/components/ui/Button';
@@ -29,16 +29,23 @@ function resolvePostLoginPath(redirectParam: string | null, role: 'USER' | 'ADMI
   return '/';
 }
 
-function LoginForm() {
+function LoginFormContent() {
   const { login } = useAuth();
   const { messages } = useI18n();
   const { showToast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get('redirect');
+  const emailParam = searchParams.get('email');
 
-  const [identifier, setIdentifier] = useState('');
+  const [identifier, setIdentifier] = useState(emailParam ?? '');
   const [password, setPassword] = useState('');
+
+  useEffect(() => {
+    if (emailParam) {
+      setIdentifier(emailParam);
+    }
+  }, [emailParam]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -68,18 +75,15 @@ function LoginForm() {
   };
 
   return (
-    <AuthCardLayout>
-      <div className="mb-6">
-        <h1 className="font-serif text-2xl font-semibold text-text-primary">
-          {messages.auth.login.title}
-        </h1>
-        <p className="mt-1.5 text-sm text-text-secondary">{messages.auth.login.subtitle}</p>
-      </div>
+    <div className="w-full">
+      <h1 className="mb-6 text-center font-serif text-2xl font-semibold tracking-tight text-text-primary sm:text-[28px]">
+        {messages.auth.formHeading.login}
+      </h1>
 
       {redirectParam && (
         <div
           role="status"
-          className="mb-5 rounded-md border border-accent/30 bg-accent-soft px-3.5 py-2.5 text-xs text-text-primary"
+          className="mb-4 rounded-md border border-accent/30 bg-accent-soft px-3.5 py-2.5 text-xs text-text-primary"
         >
           {messages.auth.redirectNotice}
         </div>
@@ -94,8 +98,9 @@ function LoginForm() {
         </div>
       )}
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
+      <form onSubmit={(e) => void handleSubmit(e)} className="w-full space-y-3.5" noValidate>
         <Input
+          appearance="editorial"
           label={messages.auth.fields.identifier}
           placeholder={messages.auth.fields.identifierPlaceholder}
           value={identifier}
@@ -104,45 +109,52 @@ function LoginForm() {
           required
         />
 
-        <PasswordInput
-          label={messages.auth.fields.password}
-          placeholder={messages.auth.fields.passwordPlaceholder}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          showPasswordLabel={messages.auth.fields.showPassword}
-          hidePasswordLabel={messages.auth.fields.hidePassword}
-          autoComplete="current-password"
-          required
-        />
-
-        <div className="flex justify-end">
-          <Link
-            href="/forgot-password"
-            className="text-xs font-medium text-accent hover:text-accent-hover hover:underline"
-          >
-            {messages.auth.login.forgotLink}
-          </Link>
+        <div>
+          <PasswordInput
+            appearance="editorial"
+            label={messages.auth.fields.password}
+            placeholder={messages.auth.fields.passwordPlaceholder}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            showPasswordLabel={messages.auth.fields.showPassword}
+            hidePasswordLabel={messages.auth.fields.hidePassword}
+            autoComplete="current-password"
+            required
+          />
+          <div className="mt-2 flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-accent hover:text-accent-hover hover:underline"
+            >
+              {messages.auth.login.forgotLink}
+            </Link>
+          </div>
         </div>
 
-        <Button type="submit" className="w-full" isLoading={isSubmitting}>
-          {messages.auth.login.submit}
+        <Button
+          type="submit"
+          className="w-full rounded-xl transition-all duration-200"
+          isLoading={isSubmitting}
+        >
+          <span>{messages.auth.login.submit}</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
-      </form>
 
-      <p className="mt-6 text-center text-sm text-text-secondary">
-        {messages.auth.login.noAccount}{' '}
-        <Link href="/register" className="font-medium text-accent hover:underline">
-          {messages.auth.login.registerLink}
-        </Link>
-      </p>
-    </AuthCardLayout>
+        <p className="pt-1 text-center text-sm text-text-secondary">
+          {messages.auth.login.noAccount}{' '}
+          <Link href="/register" className="font-medium text-accent hover:underline">
+            {messages.auth.login.registerLink}
+          </Link>
+        </p>
+      </form>
+    </div>
   );
 }
 
-export default function LoginPage() {
+export function LoginForm() {
   return (
     <Suspense fallback={null}>
-      <LoginForm />
+      <LoginFormContent />
     </Suspense>
   );
 }

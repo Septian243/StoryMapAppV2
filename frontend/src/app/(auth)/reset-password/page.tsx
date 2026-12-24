@@ -1,13 +1,14 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
-import { AuthCardLayout } from '@/components/auth/AuthCardLayout';
 import { useI18n } from '@/components/providers/I18nProvider';
 import { Button } from '@/components/ui/Button';
 import { PasswordInput, evaluatePasswordRules } from '@/components/ui/PasswordInput';
-import { ApiError, apiFetch } from '@/lib/api';
+import { ApiError } from '@/lib/api';
+import { resetPasswordApi } from '@/lib/api/auth.api';
 
 function ResetPasswordForm() {
   const { messages } = useI18n();
@@ -47,11 +48,7 @@ function ResetPasswordForm() {
 
     setIsSubmitting(true);
     try {
-      await apiFetch<{ message: string }>('/auth/reset-password', {
-        method: 'POST',
-        token: null,
-        body: JSON.stringify({ token, newPassword }),
-      });
+      await resetPasswordApi(token, newPassword);
       setIsResetDone(true);
       setNewPassword('');
       setConfirmPassword('');
@@ -67,15 +64,10 @@ function ResetPasswordForm() {
   };
 
   return (
-    <AuthCardLayout>
-      <div className="mb-6">
-        <h1 className="font-serif text-2xl font-semibold text-text-primary">
-          {messages.auth.resetPassword.title}
-        </h1>
-        <p className="mt-1.5 text-sm text-text-secondary">
-          {messages.auth.resetPassword.subtitle}
-        </p>
-      </div>
+    <div className="w-full">
+      <h1 className="mb-6 text-center font-serif text-2xl font-semibold tracking-tight text-text-primary sm:text-[28px]">
+        {messages.auth.formHeading.resetPassword}
+      </h1>
 
       {isResetDone ? (
         <div className="space-y-4">
@@ -87,9 +79,10 @@ function ResetPasswordForm() {
           </div>
           <Link
             href="/login"
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-medium text-white transition-all duration-200 hover:bg-accent-hover"
           >
-            {messages.auth.resetPassword.goToLogin}
+            <span>{messages.auth.resetPassword.goToLogin}</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       ) : (
@@ -103,8 +96,9 @@ function ResetPasswordForm() {
             </div>
           )}
 
-          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
+          <form onSubmit={(e) => void handleSubmit(e)} className="w-full space-y-4" noValidate>
             <PasswordInput
+              appearance="editorial"
               label={messages.auth.fields.newPassword}
               placeholder={messages.auth.fields.passwordPlaceholder}
               value={newPassword}
@@ -112,12 +106,14 @@ function ResetPasswordForm() {
               showPasswordLabel={messages.auth.fields.showPassword}
               hidePasswordLabel={messages.auth.fields.hidePassword}
               showStrengthRules
+              showRulesOnInteract
               ruleLabels={messages.auth.passwordRules}
               autoComplete="new-password"
               required
             />
 
             <PasswordInput
+              appearance="editorial"
               label={messages.auth.fields.confirmNewPassword}
               placeholder={messages.auth.fields.confirmPasswordPlaceholder}
               value={confirmPassword}
@@ -128,13 +124,14 @@ function ResetPasswordForm() {
               required
             />
 
-            <Button type="submit" className="w-full" isLoading={isSubmitting}>
-              {messages.auth.resetPassword.submit}
+            <Button type="submit" className="w-full rounded-xl transition-all duration-200" isLoading={isSubmitting}>
+              <span>{messages.auth.resetPassword.submit}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </form>
         </>
       )}
-    </AuthCardLayout>
+    </div>
   );
 }
 
