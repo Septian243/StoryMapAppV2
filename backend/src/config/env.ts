@@ -7,6 +7,14 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
   CORS_ORIGIN: z.string().min(1).default('http://localhost:3000'),
+  FRONTEND_URL: z.string().url().default('http://localhost:3000'),
+  JWT_SECRET: z.string().min(1).default('dev-jwt-secret-change-in-production'),
+  JWT_EXPIRES_IN: z.string().min(1).default('7d'),
+  SMTP_HOST: z.string().default('smtp-relay.brevo.com'),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASS: z.string().default(''),
+  SMTP_FROM: z.string().default('noreply@storymapapp.local'),
 });
 
 const parsed = envSchema.safeParse(process.env);
