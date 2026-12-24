@@ -30,5 +30,149 @@
   },
   "homePlaceholder": {
     "subtitle": "Jurnal Perjalanan Editorial — Jelajahi kisah otentik dan sudut pandang lokal dari berbagai lokasi di peta dunia."
+  },
+  "auth": {
+    "redirectNotice": "Silakan masuk terlebih dahulu untuk melanjutkan ke halaman yang kamu tuju.",
+    "badge": {
+      "login": "Masuk",
+      "register": "Daftar",
+      "forgotPassword": "Lupa Password",
+      "resetPassword": "Reset Password"
+    },
+    "eyebrow": {
+      "login": "selamat datang kembali",
+      "register": "mulai perjalanan",
+      "forgotPassword": "pemulihan akun",
+      "resetPassword": "keamanan akun"
+    },
+    "headline": {
+      "login": "Masuk kembali ke jurnal perjalananmu",
+      "register": "Mulai menulis jejakmu",
+      "forgotPassword": "Pulihkan akses ke peta ceritamu",
+      "resetPassword": "Buat kata sandi baru yang kuat"
+    },
+    "footer": {
+      "tagline": "Jurnal Perjalanan & Peta Cerita Interaktif",
+      "backToHome": "Jelajahi Peta"
+    },
+    "editorialQuote": "Setiap sudut bumi menyimpan kisah yang layak dikenang di atas peta.",
+    "formHeading": {
+      "login": "Masuk",
+      "register": "Daftar",
+      "forgotPassword": "Lupa Password",
+      "resetPassword": "Atur Ulang Password"
+    },
+    "photoPanel": {
+      "login": {
+        "title": "Lanjutkan ceritamu.",
+        "subtitle": "Peta dan catatan perjalananmu sudah menunggu."
+      },
+      "register": {
+        "title": "Mulai menulis jejakmu.",
+        "subtitle": "Tandai tempat yang pernah disinggahi dan simpan ceritanya di peta."
+      },
+      "forgotPassword": {
+        "title": "Pulihkan aksesmu.",
+        "subtitle": "Kami akan membantumu kembali ke peta ceritamu."
+      },
+      "resetPassword": {
+        "title": "Amankan akunmu.",
+        "subtitle": "Buat kata sandi baru untuk melanjutkan perjalananmu."
+      }
+    },
+    "fields": {
+      "name": "Nama Lengkap",
+      "namePlaceholder": "Contoh: Nadia Putri",
+      "username": "Username",
+      "usernamePlaceholder": "contoh: nadiaputri",
+      "email": "Email",
+      "emailPlaceholder": "nama@email.com",
+      "identifier": "Email atau Username",
+      "identifierPlaceholder": "Masukkan email atau username",
+      "password": "Password",
+      "passwordPlaceholder": "Masukkan password",
+      "confirmPassword": "Konfirmasi Password",
+      "confirmPasswordPlaceholder": "Ulangi password",
+      "newPassword": "Password Baru",
+      "confirmNewPassword": "Konfirmasi Password Baru",
+      "showPassword": "Tampilkan password",
+      "hidePassword": "Sembunyikan password"
+    },
+    "passwordRules": {
+      "minLength": "Minimal 8 karakter",
+      "uppercase": "Mengandung huruf besar (A-Z)",
+      "lowercase": "Mengandung huruf kecil (a-z)",
+      "number": "Mengandung angka (0-9)",
+      "symbol": "Mengandung simbol (!@#$...)"
+    },
+    "passwordPills": {
+      "minLength": "8+ karakter",
+      "uppercase": "A-Z",
+      "lowercase": "a-z",
+      "number": "0-9",
+      "symbol": "Simbol"
+    },
+    "passwordStrength": {
+      "emptyHint": "Min. 8 karakter: huruf besar, kecil, angka & simbol.",
+      "missingPrefix": "Kurang:",
+      "strong": "Semua syarat terpenuhi ✓",
+      "status": {
+        "weak": "Lemah",
+        "medium": "Sedang",
+        "strong": "Kuat"
+      },
+      "items": {
+        "minLength": "8+ karakter",
+        "uppercase": "huruf besar",
+        "lowercase": "huruf kecil",
+        "number": "angka",
+        "symbol": "simbol"
+      }
+    },
+    "validation": {
+      "required": "Semua kolom wajib diisi.",
+      "weakPassword": "Password belum memenuhi seluruh aturan keamanan.",
+      "passwordMismatch": "Konfirmasi password tidak cocok.",
+      "missingToken": "Token reset password tidak ditemukan atau tidak valid."
+    },
+    "login": {
+      "title": "Selamat Datang Kembali",
+      "subtitle": "Masuk untuk membagikan cerita perjalananmu di peta dunia.",
+      "submit": "Masuk",
+      "forgotLink": "Lupa password?",
+      "noAccount": "Belum punya akun?",
+      "registerLink": "Daftar di sini",
+      "successToast": "Berhasil masuk."
+    },
+    "register": {
+      "title": "Buat Akun Baru",
+      "subtitle": "Bergabung dengan komunitas pencerita berbasis peta.",
+      "submit": "Daftar",
+      "hasAccount": "Sudah punya akun?",
+      "loginLink": "Masuk di sini",
+      "successToast": "Pendaftaran berhasil! Silakan masuk dengan akun barumu."
+    },
+    "forgotPassword": {
+      "title": "Lupa Password",
+      "subtitle": "Masukkan email terdaftar dan kami akan mengirimkan tautan pengaturan ulang password.",
+      "submit": "Kirim Tautan Reset",
+      "successMessage": "Jika email terdaftar di sistem kami, tautan reset password telah dikirim. Periksa kotak masuk atau folder spam Anda.",
+      "backToLogin": "Kembali ke halaman Masuk"
+    },
+    "resetPassword": {
+      "title": "Atur Ulang Password",
+      "subtitle": "Buat password baru yang kuat untuk akun StoryMapApp Anda.",
+      "submit": "Simpan Password Baru",
+      "successMessage": "Password berhasil diperbarui. Silakan masuk menggunakan password baru Anda.",
+      "goToLogin": "Masuk Sekarang"
+    },
+    "guard": {
+      "checkingSession": "Memeriksa sesi akun...",
+      "addTitle": "Tulis Cerita Baru",
+      "bookmarksTitle": "Cerita Tersimpan",
+      "profileTitle": "Profil Pengguna",
+      "moderationTitle": "Panel Moderasi Admin",
+      "comingSoon": "Halaman ini siap dan akan dilengkapi pada tahap berikutnya."
+    }
   }
 }

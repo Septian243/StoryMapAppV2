@@ -15,9 +15,11 @@ export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputEl
   label?: string;
   error?: string;
   helperText?: string;
+  appearance?: 'default' | 'auth-dark' | 'editorial';
   showPasswordLabel?: string;
   hidePasswordLabel?: string;
   showStrengthRules?: boolean;
+  showRulesOnInteract?: boolean;
   ruleLabels?: PasswordRuleLabels;
 }
 
@@ -44,6 +46,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
     label,
     error,
     helperText,
+    appearance = 'default',
     id,
     value,
     defaultValue,
@@ -51,13 +54,17 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
     showPasswordLabel = 'Tampilkan password',
     hidePasswordLabel = 'Sembunyikan password',
     showStrengthRules = false,
+    showRulesOnInteract = false,
     ruleLabels = DEFAULT_RULE_LABELS,
     className = '',
+    onFocus,
+    onBlur,
     ...props
   },
   ref,
 ) {
   const [visible, setVisible] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const [internalValue, setInternalValue] = useState(String(defaultValue ?? ''));
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -66,14 +73,20 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
 
   const currentValue = value !== undefined ? String(value) : internalValue;
   const rules = evaluatePasswordRules(currentValue);
+  const shouldShowRules = showStrengthRules && (!showRulesOnInteract || isFocused || currentValue.length > 0);
 
+  const isAuthDark = appearance === 'auth-dark';
+  const isEditorial = appearance === 'editorial';
   const describedBy =
     [error ? errorId : null, helperText ? helperId : null].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-text-primary">
+        <label
+          htmlFor={inputId}
+          className={`text-sm font-medium ${isAuthDark ? 'text-[#D4D6DC]' : 'text-text-primary'}`}
+        >
           {label}
         </label>
       )}
@@ -90,18 +103,43 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
             }
             onChange?.(e);
           }}
+          onFocus={(e) => {
+            setIsFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setIsFocused(false);
+            onBlur?.(e);
+          }}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`min-h-[44px] w-full rounded-md border bg-surface py-2 pl-3.5 pr-12 text-base text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-            error ? 'border-status-danger' : 'border-border-subtle'
+          className={`min-h-[44px] w-full border py-2 pl-3.5 pr-12 text-base transition-colors focus-visible:outline-none ${
+            isAuthDark
+              ? 'rounded-md bg-[#2C2D31] text-[#F2F4F2] placeholder:text-[#8C9099] focus-visible:ring-2 focus-visible:ring-[#EBD3A7]'
+              : isEditorial
+                ? 'rounded-xl bg-[var(--auth-input)] text-text-primary placeholder:text-text-muted focus-visible:border-accent/50 focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-accent/25'
+                : 'rounded-md bg-surface text-text-primary placeholder:text-text-muted focus-visible:ring-2 focus-visible:ring-accent'
+          } ${
+            error
+              ? 'border-status-danger'
+              : isAuthDark
+                ? 'border-[#3E3F44]'
+                : isEditorial
+                  ? 'border-border-subtle/80'
+                  : 'border-border-subtle'
           } ${className}`}
           {...props}
         />
         <button
           type="button"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? hidePasswordLabel : showPasswordLabel}
-          className="absolute right-1 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md text-text-secondary hover:bg-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className={`absolute right-1 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 ${
+            isAuthDark
+              ? 'text-[#A0A4AD] hover:bg-[#383A40] hover:text-[#F2F4F2] focus-visible:ring-[#EBD3A7]'
+              : 'text-text-secondary hover:bg-subtle hover:text-text-primary focus-visible:ring-accent'
+          }`}
         >
           {visible ? (
             <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -111,8 +149,11 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
         </button>
       </div>
 
-      {showStrengthRules && (
-        <ul className="mt-1 space-y-1 text-xs" aria-label="Password rules">
+      {shouldShowRules && (
+        <ul
+          className="mt-1.5 grid grid-cols-1 gap-x-3 gap-y-1 text-[11px] leading-tight sm:grid-cols-2"
+          aria-label="Password rules"
+        >
           {(
             [
               ['minLength', ruleLabels.minLength],
@@ -127,7 +168,11 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
               <li
                 key={key}
                 className={`flex items-center gap-1.5 ${
-                  passed ? 'text-status-success' : 'text-text-muted'
+                  passed
+                    ? 'text-status-success'
+                    : isAuthDark
+                      ? 'text-[#8C9099]'
+                      : 'text-text-muted'
                 }`}
               >
                 {passed ? (
@@ -135,7 +180,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
                 ) : (
                   <Circle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
-                <span>{text}</span>
+                <span className="whitespace-nowrap">{text}</span>
               </li>
             );
           })}

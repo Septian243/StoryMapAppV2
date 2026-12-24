@@ -1,6 +1,19 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+
+const { mockPathname } = vi.hoisted(() => ({
+  mockPathname: { value: '/' },
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+  }),
+  usePathname: () => mockPathname.value,
+}));
+
 import { Navbar } from '@/components/layout/Navbar';
 import { I18nProvider } from '@/components/providers/I18nProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
@@ -111,5 +124,12 @@ describe('i18n & Role-Aware Responsive Navigation', () => {
     expect(within(drawer).getByRole('link', { name: 'Bookmarks' })).toBeInTheDocument();
     expect(within(drawer).getByRole('link', { name: 'Profil' })).toBeInTheDocument();
     expect(within(drawer).getByRole('button', { name: 'Logout' })).toBeInTheDocument();
+  });
+
+  it('hides Navbar on auth routes (/login, /register, /forgot-password, /reset-password)', () => {
+    mockPathname.value = '/login';
+    const { container } = renderNavbar({ user: null });
+    expect(container.firstChild).toBeNull();
+    mockPathname.value = '/';
   });
 });

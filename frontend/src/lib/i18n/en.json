@@ -30,5 +30,149 @@
   },
   "homePlaceholder": {
     "subtitle": "Editorial Travel Journal — Discover authentic stories and local perspectives across the world map."
+  },
+  "auth": {
+    "redirectNotice": "Please log in first to continue to the page you requested.",
+    "badge": {
+      "login": "Sign in",
+      "register": "Sign up",
+      "forgotPassword": "Recovery",
+      "resetPassword": "Reset"
+    },
+    "eyebrow": {
+      "login": "welcome back",
+      "register": "begin your journey",
+      "forgotPassword": "account recovery",
+      "resetPassword": "account security"
+    },
+    "headline": {
+      "login": "Return to your travel journal",
+      "register": "Start mapping your stories",
+      "forgotPassword": "Recover access to your story map",
+      "resetPassword": "Create a strong new password"
+    },
+    "footer": {
+      "tagline": "Editorial Travel Journal & Interactive Story Map",
+      "backToHome": "Explore Map"
+    },
+    "editorialQuote": "Every corner of the earth holds a story worth remembering on the map.",
+    "formHeading": {
+      "login": "Sign In",
+      "register": "Create Account",
+      "forgotPassword": "Forgot Password",
+      "resetPassword": "Reset Password"
+    },
+    "photoPanel": {
+      "login": {
+        "title": "Continue your story.",
+        "subtitle": "Your map and travel notes are waiting."
+      },
+      "register": {
+        "title": "Start mapping your journey.",
+        "subtitle": "Pin the places you've been and keep their stories on the map."
+      },
+      "forgotPassword": {
+        "title": "Recover your access.",
+        "subtitle": "We will help you get back to your story map."
+      },
+      "resetPassword": {
+        "title": "Secure your account.",
+        "subtitle": "Create a new password to continue your journey."
+      }
+    },
+    "fields": {
+      "name": "Full Name",
+      "namePlaceholder": "Example: Nadia Putri",
+      "username": "Username",
+      "usernamePlaceholder": "example: nadiaputri",
+      "email": "Email",
+      "emailPlaceholder": "name@email.com",
+      "identifier": "Email or Username",
+      "identifierPlaceholder": "Enter your email or username",
+      "password": "Password",
+      "passwordPlaceholder": "Enter password",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Repeat password",
+      "newPassword": "New Password",
+      "confirmNewPassword": "Confirm New Password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "passwordRules": {
+      "minLength": "At least 8 characters",
+      "uppercase": "Contains an uppercase letter (A-Z)",
+      "lowercase": "Contains a lowercase letter (a-z)",
+      "number": "Contains a number (0-9)",
+      "symbol": "Contains a symbol (!@#$...)"
+    },
+    "passwordPills": {
+      "minLength": "8+ chars",
+      "uppercase": "A-Z",
+      "lowercase": "a-z",
+      "number": "0-9",
+      "symbol": "Symbol"
+    },
+    "passwordStrength": {
+      "emptyHint": "Min. 8 chars: uppercase, lowercase, number & symbol.",
+      "missingPrefix": "Missing:",
+      "strong": "All requirements met ✓",
+      "status": {
+        "weak": "Weak",
+        "medium": "Medium",
+        "strong": "Strong"
+      },
+      "items": {
+        "minLength": "8+ chars",
+        "uppercase": "uppercase",
+        "lowercase": "lowercase",
+        "number": "number",
+        "symbol": "symbol"
+      }
+    },
+    "validation": {
+      "required": "All fields are required.",
+      "weakPassword": "Password does not meet all security requirements.",
+      "passwordMismatch": "Password confirmation does not match.",
+      "missingToken": "Password reset token is missing or invalid."
+    },
+    "login": {
+      "title": "Welcome Back",
+      "subtitle": "Sign in to share your travel stories on the world map.",
+      "submit": "Log In",
+      "forgotLink": "Forgot password?",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Sign up here",
+      "successToast": "Logged in successfully."
+    },
+    "register": {
+      "title": "Create a New Account",
+      "subtitle": "Join the map-based storytelling community.",
+      "submit": "Sign Up",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Log in here",
+      "successToast": "Registration successful! Please log in with your new account."
+    },
+    "forgotPassword": {
+      "title": "Forgot Password",
+      "subtitle": "Enter your registered email and we will send you a password reset link.",
+      "submit": "Send Reset Link",
+      "successMessage": "If an account with that email exists, a password reset link has been sent. Please check your inbox or spam folder.",
+      "backToLogin": "Back to Log In"
+    },
+    "resetPassword": {
+      "title": "Reset Password",
+      "subtitle": "Choose a strong new password for your StoryMapApp account.",
+      "submit": "Save New Password",
+      "successMessage": "Your password has been updated. You can now log in with your new password.",
+      "goToLogin": "Log In Now"
+    },
+    "guard": {
+      "checkingSession": "Checking account session...",
+      "addTitle": "Write a New Story",
+      "bookmarksTitle": "Saved Bookmarks",
+      "profileTitle": "User Profile",
+      "moderationTitle": "Admin Moderation Panel",
+      "comingSoon": "This page is protected and will be completed in the upcoming milestone."
+    }
   }
 }
