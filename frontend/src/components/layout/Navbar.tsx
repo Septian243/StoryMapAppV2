@@ -2,10 +2,12 @@
 
 import { ChevronDown, Compass, Menu } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { LangToggle } from '@/components/layout/LangToggle';
 import { MobileDrawer } from '@/components/layout/MobileDrawer';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { useOptionalAuth } from '@/components/providers/AuthProvider';
 import { useI18n } from '@/components/providers/I18nProvider';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import type { AuthUser } from '@/types/user';
@@ -25,8 +27,11 @@ function getInitials(name: string): string {
     .join('');
 }
 
-export function Navbar({ user = null, pendingReportsCount = 0, onLogout }: NavbarProps) {
+export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: NavbarProps) {
   const { messages } = useI18n();
+  const auth = useOptionalAuth();
+  const router = useRouter();
+  const user = userProp !== undefined ? userProp : (auth?.user ?? null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -69,7 +74,12 @@ export function Navbar({ user = null, pendingReportsCount = 0, onLogout }: Navba
   const handleConfirmLogout = async () => {
     setIsLoggingOut(true);
     try {
-      await onLogout?.();
+      if (onLogout) {
+        await onLogout();
+      } else if (auth) {
+        await auth.logout();
+        router.push('/');
+      }
     } finally {
       setIsLoggingOut(false);
       setIsLogoutModalOpen(false);
