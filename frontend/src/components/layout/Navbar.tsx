@@ -103,10 +103,10 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
             : 'border-b border-transparent bg-transparent'
         }`}
       >
-        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-6">
+        <div className="grid h-full w-full grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-text-primary transition-opacity hover:opacity-85"
+            className="flex items-center gap-2.5 justify-self-start text-text-primary transition-opacity hover:opacity-85"
           >
             <Compass className="h-6 w-6 text-accent" aria-hidden="true" />
             <span className="font-serif text-xl font-semibold tracking-tight">
@@ -114,7 +114,10 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
             </span>
           </Link>
 
-          <nav className="flex items-center gap-6" aria-label="Main navigation">
+          <nav
+            className="flex items-center gap-6 justify-self-center"
+            aria-label="Main navigation"
+          >
             {user && (
               <Link
                 href="/"
@@ -146,7 +149,7 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
             )}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 justify-self-end">
             <LangToggle />
             <ThemeToggle />
 
@@ -239,7 +242,7 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
       </header>
 
       {/* Mobile Top Bar (56px) */}
-      <header className="animate-navbar-enter sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border-subtle bg-glass px-4 backdrop-blur-md md:hidden">
+      <header className="animate-navbar-enter sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border-subtle bg-glass px-5 backdrop-blur-md sm:px-8 md:hidden">
         <Link href="/" className="flex items-center gap-2 text-text-primary">
           <Compass className="h-5 w-5 text-accent" aria-hidden="true" />
           <span className="font-serif text-lg font-semibold tracking-tight">
