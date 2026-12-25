@@ -1,9 +1,9 @@
 'use client';
 
-import { ChevronDown, Compass, Menu } from 'lucide-react';
+import { Compass, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LangToggle } from '@/components/layout/LangToggle';
 import { MobileDrawer } from '@/components/layout/MobileDrawer';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
@@ -29,8 +29,10 @@ function getInitials(name: string): string {
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: NavbarProps) {
-  const { messages } = useI18n();
+  const { locale, messages } = useI18n();
   const auth = useOptionalAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -40,7 +42,61 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [indicator, setIndicator] = useState<{ left: number; width: number; visible: boolean }>({
+    left: 0,
+    width: 0,
+    visible: false,
+  });
+
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const homeLinkRef = useRef<HTMLAnchorElement>(null);
+  const bookmarksLinkRef = useRef<HTMLAnchorElement>(null);
+  const moderationLinkRef = useRef<HTMLAnchorElement>(null);
+
+  const isAuthRoute = AUTH_ROUTES.some(
+    (route) => pathname === route || pathname?.startsWith(`${route}/`),
+  );
+  const isHomeActive = pathname === '/';
+  const isBookmarksActive = pathname === '/bookmarks' || pathname?.startsWith('/bookmarks/');
+  const isModerationActive =
+    pathname === '/admin/moderation' || pathname?.startsWith('/admin/moderation/');
+  const isAddRoute = pathname === '/add' || pathname?.startsWith('/add/');
+
+  const updateIndicator = useCallback(() => {
+    if (isAuthRoute || !user) {
+      setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+
+    let activeEl: HTMLAnchorElement | null = null;
+    if (isHomeActive) {
+      activeEl = homeLinkRef.current;
+    } else if (isBookmarksActive && user.role === 'USER') {
+      activeEl = bookmarksLinkRef.current;
+    } else if (isModerationActive && user.role === 'ADMIN') {
+      activeEl = moderationLinkRef.current;
+    }
+
+    if (!activeEl) {
+      setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+
+    setIndicator({
+      left: activeEl.offsetLeft,
+      width: activeEl.offsetWidth,
+      visible: true,
+    });
+  }, [isAuthRoute, isBookmarksActive, isHomeActive, isModerationActive, user]);
+
+  useIsomorphicLayoutEffect(() => {
+    updateIndicator();
+  }, [updateIndicator, locale, pendingReportsCount]);
+
+  useEffect(() => {
+    window.addEventListener('resize', updateIndicator);
+    return () => window.removeEventListener('resize', updateIndicator);
+  }, [updateIndicator]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -89,9 +145,14 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
     }
   };
 
-  if (AUTH_ROUTES.some((route) => pathname === route || pathname?.startsWith(`${route}/`))) {
+  if (isAuthRoute) {
     return null;
   }
+
+  const getNavLinkClass = (active: boolean) =>
+    `relative inline-flex items-center gap-2 py-1.5 text-sm transition-colors duration-200 ${
+      active ? 'font-semibold text-accent' : 'font-medium text-text-secondary hover:text-accent'
+    }`;
 
   return (
     <>
@@ -114,40 +175,64 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
             </span>
           </Link>
 
-          <nav
-            className="flex items-center gap-6 justify-self-center"
-            aria-label="Main navigation"
-          >
-            {user && (
-              <Link
-                href="/"
-                className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
-              >
-                {messages.nav.home}
-              </Link>
-            )}
-            {user?.role === 'USER' && (
-              <Link
-                href="/bookmarks"
-                className="text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
-              >
-                {messages.nav.bookmarks}
-              </Link>
-            )}
-            {user?.role === 'ADMIN' && (
-              <Link
-                href="/admin/moderation"
-                className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
-              >
-                <span>{messages.nav.moderation}</span>
-                {pendingReportsCount > 0 && (
-                  <span className="rounded-pill bg-status-warning px-2 py-0.5 text-xs font-semibold text-white">
-                    {pendingReportsCount}
-                  </span>
-                )}
-              </Link>
-            )}
-          </nav>
+          {isAddRoute ? (
+            <div />
+          ) : (
+            <nav
+              className="relative flex items-center gap-7 justify-self-center"
+              aria-label="Main navigation"
+            >
+              {user && (
+                <Link
+                  ref={homeLinkRef}
+                  href="/"
+                  aria-current={isHomeActive ? 'page' : undefined}
+                  className={getNavLinkClass(isHomeActive)}
+                >
+                  <span>{messages.nav.home}</span>
+                </Link>
+              )}
+              {user?.role === 'USER' && (
+                <Link
+                  ref={bookmarksLinkRef}
+                  href="/bookmarks"
+                  aria-current={isBookmarksActive ? 'page' : undefined}
+                  className={getNavLinkClass(isBookmarksActive)}
+                >
+                  <span>{messages.nav.bookmarks}</span>
+                </Link>
+              )}
+              {user?.role === 'ADMIN' && (
+                <Link
+                  ref={moderationLinkRef}
+                  href="/admin/moderation"
+                  aria-current={isModerationActive ? 'page' : undefined}
+                  className={getNavLinkClass(isModerationActive)}
+                >
+                  <span>{messages.nav.moderation}</span>
+                  {pendingReportsCount > 0 && (
+                    <span className="rounded-pill bg-status-warning px-2 py-0.5 text-xs font-semibold text-white">
+                      {pendingReportsCount}
+                    </span>
+                  )}
+                </Link>
+              )}
+
+              {user && (
+                <span
+                  aria-hidden="true"
+                  data-testid="nav-sliding-indicator"
+                  className={`pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-accent transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                    indicator.visible ? 'opacity-100' : 'opacity-0'
+                  }`}
+                  style={{
+                    width: `${indicator.width}px`,
+                    transform: `translate3d(${indicator.left}px, 0, 0)`,
+                  }}
+                />
+              )}
+            </nav>
+          )}
 
           <div className="flex items-center gap-2.5 justify-self-end">
             <LangToggle />
@@ -157,23 +242,23 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
               <>
                 <Link
                   href="/login"
-                  className="inline-flex min-h-[44px] items-center rounded-md px-3.5 text-sm font-medium text-text-primary transition-colors hover:bg-subtle"
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-full px-4 py-2 text-sm font-medium text-text-primary transition-colors duration-200 ease-out hover:bg-[var(--nav-ghost-hover-bg)] hover:text-[var(--nav-ghost-hover-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   {messages.nav.login}
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex min-h-[44px] items-center rounded-md bg-accent px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-accent-hover"
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-accent px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors duration-200 ease-out hover:bg-[var(--cta-write-hover-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   {messages.nav.register}
                 </Link>
               </>
             )}
 
-            {user?.role === 'USER' && (
+            {user?.role === 'USER' && !isAddRoute && (
               <Link
                 href="/add"
-                className="inline-flex min-h-[44px] items-center rounded-md bg-accent px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-accent-hover"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-accent px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors duration-200 ease-out hover:bg-[var(--cta-write-hover-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 {messages.nav.writeStory}
               </Link>
@@ -187,21 +272,24 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
                   aria-expanded={isDropdownOpen}
                   aria-haspopup="menu"
                   aria-label={messages.nav.accountMenu}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-pill border border-border-subtle bg-surface pl-1.5 pr-2.5 transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full ring-offset-2 ring-offset-[var(--bg-canvas)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    isDropdownOpen
+                      ? 'ring-2 ring-accent/45'
+                      : 'hover:ring-2 hover:ring-accent/35'
+                  }`}
                 >
                   {user.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={user.avatarUrl}
                       alt={user.name}
-                      className="h-8 w-8 rounded-full object-cover"
+                      className="h-full w-full rounded-full object-cover"
                     />
                   ) : (
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-semibold text-white">
+                    <span className="flex h-full w-full items-center justify-center rounded-full bg-accent text-xs font-semibold text-white">
                       {getInitials(user.name)}
                     </span>
                   )}
-                  <ChevronDown className="h-4 w-4 text-text-secondary" aria-hidden="true" />
                 </button>
 
                 {isDropdownOpen && (
