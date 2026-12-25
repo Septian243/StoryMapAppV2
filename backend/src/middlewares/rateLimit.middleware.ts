@@ -14,3 +14,17 @@ export const authRateLimiter = rateLimit({
     },
   },
 });
+
+export const storyCreateRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.NODE_ENV === 'test' ? 1000 : 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many stories submitted. Please try again later.',
+    },
+  },
+});
