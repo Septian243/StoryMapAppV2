@@ -44,7 +44,7 @@ function EditStoryContent() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-[760px] space-y-4 px-4 py-8">
+      <div className="mx-auto w-full max-w-[1440px] space-y-4 px-5 py-8 sm:px-8">
         <Skeleton className="h-9 w-48" />
         <Skeleton className="h-64 w-full rounded-card" />
       </div>
@@ -53,7 +53,7 @@ function EditStoryContent() {
 
   if (error || !story) {
     return (
-      <main className="mx-auto max-w-[760px] px-4 py-12">
+      <main className="mx-auto w-full max-w-[1440px] px-5 py-12 sm:px-8">
         <div
           role="alert"
           className="rounded-md border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"

@@ -135,6 +135,65 @@ describe('StoryForm & Multi-Photo Compression', () => {
     expect(screen.getAllByAltText(/story photo/i)).toHaveLength(1);
   });
 
+  it('enforces sequential step locking and preserves typed data when photos are removed', async () => {
+    const user = userEvent.setup();
+    renderStoryForm(<StoryForm mode="create" />);
+
+    const titleInput = screen.getByLabelText(/judul cerita/i);
+    const categorySelect = screen.getByLabelText(/kategori/i);
+    const narrativeInput = screen.getByLabelText(/narasi cerita/i);
+    const locationInput = screen.getByLabelText(/nama lokasi/i);
+    const gpsButton = screen.getByRole('button', { name: /gunakan lokasi saya/i });
+    const submitButton = screen.getByRole('button', { name: /publikasikan cerita/i });
+
+    // Initially Step 2 & Step 3 and submit are locked/disabled
+    expect(titleInput).toBeDisabled();
+    expect(categorySelect).toBeDisabled();
+    expect(narrativeInput).toBeDisabled();
+    expect(locationInput).toBeDisabled();
+    expect(gpsButton).toBeDisabled();
+    expect(submitButton).toBeDisabled();
+    expect(screen.getByText(/lengkapi foto cerita terlebih dahulu/i)).toBeInTheDocument();
+    expect(screen.getByText(/lengkapi detail cerita terlebih dahulu/i)).toBeInTheDocument();
+
+    // Upload 1 photo -> Step 2 unlocks, Step 3 remains locked
+    const galleryInput = screen.getByLabelText(/pilih dari galeri/i) as HTMLInputElement;
+    await user.upload(galleryInput, [new File(['a'], 'a.jpg', { type: 'image/jpeg' })]);
+
+    expect(titleInput).toBeEnabled();
+    expect(categorySelect).toBeEnabled();
+    expect(narrativeInput).toBeEnabled();
+    expect(locationInput).toBeDisabled();
+
+    // Fill Step 2 -> Step 3 unlocks
+    await user.type(titleInput, 'Senja di Punclut');
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: 'Perjalanan' })).toBeInTheDocument();
+    });
+    await user.selectOptions(categorySelect, 'cat-1');
+    await user.type(narrativeInput, 'Udara sejuk dan lampu kota Bandung.');
+
+    expect(locationInput).toBeEnabled();
+    expect(gpsButton).toBeEnabled();
+
+    // Remove photo -> Step 2 & 3 re-lock without clearing typed text
+    const removeButton = screen.getByRole('button', { name: /hapus foto/i });
+    await user.click(removeButton);
+
+    expect(titleInput).toBeDisabled();
+    expect(locationInput).toBeDisabled();
+    expect((titleInput as HTMLInputElement).value).toBe('Senja di Punclut');
+    expect((narrativeInput as HTMLTextAreaElement).value).toBe(
+      'Udara sejuk dan lampu kota Bandung.',
+    );
+
+    // Re-upload photo -> Step 2 & 3 unlock again with preserved values
+    await user.upload(galleryInput, [new File(['b'], 'b.jpg', { type: 'image/jpeg' })]);
+    expect(titleInput).toBeEnabled();
+    expect(locationInput).toBeEnabled();
+    expect((titleInput as HTMLInputElement).value).toBe('Senja di Punclut');
+  });
+
   it('rejects narrative > 3000 chars and handles Nominatim auto-fill, ConfirmModal privacy summary, and discard modal', async () => {
     const user = userEvent.setup();
     const createSpy = vi.spyOn(storiesApi, 'createStoryApi');
@@ -168,6 +227,10 @@ describe('StoryForm & Multi-Photo Compression', () => {
     });
     await user.selectOptions(screen.getByLabelText(/kategori/i), 'cat-1');
 
+    // Fill narrative to unlock Step 3
+    const narrativeInput = screen.getByLabelText(/narasi cerita/i);
+    await user.type(narrativeInput, 'Kopi hangat di pagi hari.');
+
     // Pick location via mocked map -> triggers Nominatim auto-fill
     await user.click(screen.getByRole('button', { name: 'Mock Pick Bandung' }));
     const locationInput = screen.getByLabelText(/nama lokasi/i) as HTMLInputElement;
@@ -176,7 +239,6 @@ describe('StoryForm & Multi-Photo Compression', () => {
     });
 
     // Reject > 3000 characters
-    const narrativeInput = screen.getByLabelText(/narasi cerita/i);
     fireEvent.change(narrativeInput, { target: { value: 'x'.repeat(3001) } });
     await user.click(screen.getByRole('button', { name: /publikasikan cerita/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(

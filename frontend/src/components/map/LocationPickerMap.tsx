@@ -65,7 +65,7 @@ export default function LocationPickerMap({
     <MapContainer
       center={center}
       zoom={lat !== null && lng !== null ? 13 : 5}
-      className="h-64 w-full rounded-md z-0"
+      className="h-[300px] w-full rounded-xl z-0 sm:h-[340px]"
       scrollWheelZoom={false}
     >
       <TileLayer
