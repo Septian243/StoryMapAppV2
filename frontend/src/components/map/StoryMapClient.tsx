@@ -10,19 +10,16 @@ import { Circle, MapContainer, TileLayer, useMap, useMapEvents } from 'react-lea
 import { MapPreviewCard } from '@/components/map/MapPreviewCard';
 import { createClusterIcon, createPhotoPinIcon } from '@/components/map/PhotoPinMarker';
 import { useI18n } from '@/components/providers/I18nProvider';
-import { useTheme } from '@/components/providers/ThemeProvider';
 import { useToast } from '@/components/ui/Toast';
 import { getMapPinsApi } from '@/lib/api/stories.api';
 import { formatBoundsParam, type MapBounds } from '@/lib/cloudinary';
+import { OSM_TILE_ATTRIBUTION, OSM_TILE_URL } from '@/lib/map-tiles';
 import type { MapPinItem } from '@/types/story';
 
 const DEFAULT_CENTER: [number, number] = [-2.5489, 118.0149];
 const DEFAULT_ZOOM = 5;
 const MOVEEND_DEBOUNCE_MS = 450;
 const APPROXIMATE_RADIUS_METERS = 2000;
-
-const LIGHT_TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-const DARK_TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 
 export interface StoryMapProps {
   initialPins?: MapPinItem[];
@@ -147,7 +144,6 @@ export default function StoryMapClient({
   onBoundsChange,
   onPinsChange,
 }: StoryMapProps) {
-  const { theme } = useTheme();
   const { messages } = useI18n();
   const { showToast } = useToast();
 
@@ -317,12 +313,9 @@ export default function StoryMapClient({
         zoom={zoom}
         zoomControl={false}
         scrollWheelZoom={!lockScrollZoom}
-        className="z-0 h-full w-full"
+        className="storymap-leaflet z-0 h-full w-full"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>'
-          url={theme === 'dark' ? DARK_TILE_URL : LIGHT_TILE_URL}
-        />
+        <TileLayer attribution={OSM_TILE_ATTRIBUTION} url={OSM_TILE_URL} maxZoom={19} />
 
         <MapInteractionController
           isScrollUnlocked={isScrollUnlocked}

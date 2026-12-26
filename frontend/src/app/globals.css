@@ -311,3 +311,16 @@ body {
     animation: none;
   }
 }
+
+.storymap-leaflet.leaflet-container {
+  background-color: var(--bg-subtle);
+}
+
+.storymap-leaflet .leaflet-tile-pane {
+  filter: saturate(0.86) contrast(0.96) brightness(1.01);
+  transition: filter 220ms ease;
+}
+
+[data-theme='dark'] .storymap-leaflet .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(0.82);
+}
