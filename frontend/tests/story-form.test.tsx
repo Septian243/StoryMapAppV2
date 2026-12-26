@@ -57,6 +57,7 @@ function renderStoryForm(ui: ReactNode) {
 describe('StoryForm & Multi-Photo Compression', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.scrollTo = vi.fn();
     if (!URL.createObjectURL) {
       URL.createObjectURL = vi.fn(() => 'blob:mock-preview');
     } else {
@@ -336,5 +337,70 @@ describe('StoryForm & Multi-Photo Compression', () => {
       expect(sentFormData?.get('locationPrivacy')).toBe('APPROXIMATE');
       expect(pushMock).toHaveBeenCalledWith('/');
     });
+  });
+
+  it('plays exit transition on Kembali ke Beranda, prevents double-click, and handles clean Batal', async () => {
+    const user = userEvent.setup();
+    renderStoryForm(<StoryForm mode="create" />);
+
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
+
+    const wrapper = screen.getByTestId('story-form-page-wrapper');
+    const backLink = screen.getByRole('link', { name: /kembali ke beranda/i });
+
+    await user.click(backLink);
+    await user.click(backLink);
+
+    expect(wrapper).toHaveClass('animate-journal-page-exit');
+    expect(pushMock).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(pushMock).toHaveBeenCalledTimes(1);
+      expect(pushMock).toHaveBeenCalledWith('/');
+    });
+
+    // Clean Batal also triggers exit transition and navigates home
+    pushMock.mockClear();
+    const { unmount } = renderStoryForm(<StoryForm mode="create" />);
+    const cancelButtons = screen.getAllByRole('button', { name: 'Batal' });
+    await user.click(cancelButtons[cancelButtons.length - 1]!);
+
+    await waitFor(() => {
+      expect(pushMock).toHaveBeenCalledTimes(1);
+      expect(pushMock).toHaveBeenCalledWith('/');
+    });
+    unmount();
+  });
+
+  it('navigates immediately without delay when prefers-reduced-motion is enabled', async () => {
+    const user = userEvent.setup();
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    try {
+      renderStoryForm(<StoryForm mode="create" />);
+      await user.click(screen.getByRole('link', { name: /kembali ke beranda/i }));
+      expect(pushMock).toHaveBeenCalledTimes(1);
+      expect(pushMock).toHaveBeenCalledWith('/');
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
   });
 });

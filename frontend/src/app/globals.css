@@ -216,16 +216,83 @@ body {
   }
 }
 
+@keyframes homePageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .animate-home-enter {
-  animation: editorialFadeIn 280ms ease-out both;
+  animation: homePageEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
 }
 
 .animate-page-enter {
-  animation: pageSlideUpEnter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: homePageEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-page-exit {
+  animation: journalPageExit 200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: opacity, transform;
 }
 
 .animate-navbar-enter {
   animation: navbarEnter 350ms ease-out both;
+}
+
+@keyframes journalPageEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes journalBlockEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes journalPageExit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+.animate-journal-page-enter {
+  animation: journalPageEnter 320ms ease-out both;
+}
+
+.animate-journal-block {
+  animation: journalBlockEnter 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-journal-ornaments {
+  animation: editorialFadeIn 650ms ease-out both;
+}
+
+.animate-journal-page-exit {
+  animation: journalPageExit 200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: opacity, transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -235,7 +302,12 @@ body {
   .animate-auth-card-enter,
   .animate-home-enter,
   .animate-page-enter,
-  .animate-navbar-enter {
+  .animate-page-exit,
+  .animate-navbar-enter,
+  .animate-journal-page-enter,
+  .animate-journal-block,
+  .animate-journal-ornaments,
+  .animate-journal-page-exit {
     animation: none;
   }
 }

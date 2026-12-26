@@ -375,12 +375,12 @@ export function StoryStepTimeline({ steps }: StoryStepTimelineProps) {
   })();
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} onAnimationEnd={measure} className="relative">
       {/* Single continuous SVG spanning all chapters without breaking across gaps */}
       {geometry && trailSegments.length > 0 && (
         <svg
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden h-full w-[52px] overflow-hidden md:block lg:w-[80px]"
+          className="animate-journal-ornaments pointer-events-none absolute inset-y-0 left-0 z-0 hidden h-full w-[52px] overflow-hidden motion-reduce:animate-none md:block lg:w-[80px]"
           fill="none"
         >
           {trailSegments.map((seg, idx) => (
@@ -400,7 +400,13 @@ export function StoryStepTimeline({ steps }: StoryStepTimelineProps) {
         const ringDashOffset = 100 - Math.round(clamped * 100);
 
         return (
-          <div key={step.stepNumber} id={`story-step-${step.stepNumber}`} className="scroll-mt-24">
+          <div
+            key={step.stepNumber}
+            id={`story-step-${step.stepNumber}`}
+            onAnimationEnd={measure}
+            style={{ animationDelay: `${(index + 1) * 65}ms` }}
+            className="animate-journal-block scroll-mt-24 motion-reduce:animate-none"
+          >
             <div className="grid grid-cols-1 items-stretch md:grid-cols-[52px_1fr] md:gap-3 lg:grid-cols-[80px_1fr] lg:gap-4">
               {/* Desktop/Tablet Step Circle (Centered Vertically to Chapter) */}
               <div

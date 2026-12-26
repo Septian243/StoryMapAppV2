@@ -18,7 +18,16 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+  type MouseEvent,
+} from 'react';
 import { LocationPicker } from '@/components/map/LocationPicker';
 import { useI18n } from '@/components/providers/I18nProvider';
 import { CameraCaptureModal } from '@/components/story/CameraCaptureModal';
@@ -46,6 +55,8 @@ export interface StoryFormProps {
   initialStory?: StoryItem;
 }
 
+const EXIT_DURATION_MS = 200;
+
 function generateTempId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -60,6 +71,8 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
 
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const clientTempIdRef = useRef<string>(generateTempId());
+  const exitTimerRef = useRef<number | null>(null);
+  const isExitingRef = useRef(false);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [photos, setPhotos] = useState<PhotoEntry[]>(() => {
@@ -92,6 +105,51 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
   const [isConfirmSubmitOpen, setIsConfirmSubmitOpen] = useState(false);
   const [isConfirmDiscardOpen, setIsConfirmDiscardOpen] = useState(false);
   const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.scrollTo({ top: 0 });
+    } catch {
+      // Ignore in environments without scrollTo
+    }
+
+    return () => {
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const navigateHomeWithExit = useCallback(() => {
+    if (isExitingRef.current) return;
+    isExitingRef.current = true;
+    setIsExiting(true);
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      router.push('/');
+      return;
+    }
+
+    exitTimerRef.current = window.setTimeout(() => {
+      exitTimerRef.current = null;
+      router.push('/');
+    }, EXIT_DURATION_MS);
+  }, [router]);
+
+  const handleBackToHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    navigateHomeWithExit();
+  };
 
   useEffect(() => {
     let active = true;
@@ -272,7 +330,7 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
       }
 
       setIsConfirmSubmitOpen(false);
-      router.push('/');
+      navigateHomeWithExit();
     } catch (err) {
       setIsConfirmSubmitOpen(false);
       if (err instanceof ApiError) {
@@ -286,11 +344,12 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
   };
 
   const handleCancelClick = () => {
+    if (isExitingRef.current) return;
     if (isDirty) {
       setIsConfirmDiscardOpen(true);
       return;
     }
-    router.push('/');
+    navigateHomeWithExit();
   };
 
   const privacyLabel =
@@ -359,11 +418,16 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
   const coverPhoto = photos[activeCoverIndex] ?? photos[0] ?? null;
 
   return (
-    <div className="relative w-full max-w-full overflow-x-clip">
+    <div
+      data-testid="story-form-page-wrapper"
+      className={`relative w-full max-w-full overflow-x-clip ${
+        isExiting ? 'animate-journal-page-exit pointer-events-none motion-reduce:animate-none' : ''
+      }`}
+    >
       {/* Subtle Non-Interactive Travel Journal Background Ornaments */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden"
+        className="animate-journal-ornaments pointer-events-none absolute inset-0 z-0 select-none overflow-hidden motion-reduce:animate-none"
         style={{ color: 'var(--journal-ornament-color)' }}
       >
         {/* Top-Left: Topographic Contour Lines + Map Coordinate Crosshairs */}
@@ -564,10 +628,15 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
       <main className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-8 sm:py-8">
       <form onSubmit={handlePreSubmit} className="space-y-6" noValidate>
         {/* Editorial Masthead Header with Back to Home Link & Labeled Mini Stepper */}
-        <div className="flex min-w-0 flex-col gap-4 border-b border-border-subtle/80 pb-5 md:ml-[64px] lg:ml-[96px] lg:flex-row lg:items-end lg:justify-between">
+        <div
+          style={{ animationDelay: '0ms' }}
+          className="animate-journal-block flex min-w-0 flex-col gap-4 border-b border-border-subtle/80 pb-5 motion-reduce:animate-none md:ml-[64px] lg:ml-[96px] lg:flex-row lg:items-end lg:justify-between"
+        >
           <div className="min-w-0">
             <Link
               href="/"
+              data-no-transition="true"
+              onClick={handleBackToHomeClick}
               className="group mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <ArrowLeft
@@ -1242,8 +1311,9 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
 
                         <button
                           type="button"
+                          disabled={isExiting}
                           onClick={handleCancelClick}
-                          className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border-subtle bg-[var(--journal-field-bg)] px-5 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 ease-out hover:bg-[var(--nav-ghost-hover-bg)] hover:text-[var(--nav-ghost-hover-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-border-subtle bg-[var(--journal-field-bg)] px-5 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 ease-out hover:bg-[var(--nav-ghost-hover-bg)] hover:text-[var(--nav-ghost-hover-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {messages.storyForm.cancel}
                         </button>
@@ -1293,7 +1363,7 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
         confirmVariant="warning"
         onConfirm={() => {
           setIsConfirmDiscardOpen(false);
-          router.push('/');
+          navigateHomeWithExit();
         }}
         onCancel={() => setIsConfirmDiscardOpen(false)}
       />
