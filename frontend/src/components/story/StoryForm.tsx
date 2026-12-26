@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
 import { LocationPicker } from '@/components/map/LocationPicker';
 import { useI18n } from '@/components/providers/I18nProvider';
+import { CameraCaptureModal } from '@/components/story/CameraCaptureModal';
 import { MobileStepBadge, StoryStepTimeline } from '@/components/story/StoryStepTimeline';
 import { Button } from '@/components/ui/Button';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
@@ -58,7 +59,6 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
   const router = useRouter();
 
   const galleryInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
   const clientTempIdRef = useRef<string>(generateTempId());
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -91,6 +91,7 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isConfirmSubmitOpen, setIsConfirmSubmitOpen] = useState(false);
   const [isConfirmDiscardOpen, setIsConfirmDiscardOpen] = useState(false);
+  const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -746,7 +747,7 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
                           variant="secondary"
                           size="sm"
                           disabled={photos.length >= MAX_STORY_PHOTOS || isCompressing}
-                          onClick={() => cameraInputRef.current?.click()}
+                          onClick={() => setIsCameraModalOpen(true)}
                         >
                           <Camera className="h-4 w-4" aria-hidden="true" />
                           <span>{messages.storyForm.takePhoto}</span>
@@ -762,15 +763,6 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
                       onChange={(e) => void handlePhotoFiles(e)}
                       className="hidden"
                       aria-label={messages.storyForm.chooseGallery}
-                    />
-                    <input
-                      ref={cameraInputRef}
-                      type="file"
-                      accept="image/*"
-                      capture="environment"
-                      onChange={(e) => void handlePhotoFiles(e)}
-                      className="hidden"
-                      aria-label={messages.storyForm.takePhoto}
                     />
 
                     <div
@@ -1304,6 +1296,14 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
           router.push('/');
         }}
         onCancel={() => setIsConfirmDiscardOpen(false)}
+      />
+
+      <CameraCaptureModal
+        isOpen={isCameraModalOpen}
+        onClose={() => setIsCameraModalOpen(false)}
+        onCapture={(file) => {
+          void processPhotoFiles([file]);
+        }}
       />
       </main>
     </div>

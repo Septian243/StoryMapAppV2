@@ -271,6 +271,18 @@
       "description": "Unsaved changes will be lost if you leave now.",
       "confirm": "Yes, Leave",
       "cancel": "Keep Writing"
+    },
+    "cameraModal": {
+      "title": "Take Photo with Camera",
+      "subtitle": "Point your camera at the scene and press capture.",
+      "capture": "Capture Photo",
+      "switchCamera": "Switch Camera",
+      "close": "Close",
+      "loading": "Starting camera...",
+      "errorUnsupported": "This browser or device does not support direct camera access.",
+      "errorPermission": "Camera permission was denied. Please allow camera access in your browser settings and try again.",
+      "errorNotFound": "No camera was found on this device.",
+      "errorGeneric": "Unable to start camera. Make sure it is not in use by another app."
     }
   }
 }

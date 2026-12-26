@@ -271,6 +271,18 @@
       "description": "Perubahan yang belum disimpan akan hilang jika kamu keluar sekarang.",
       "confirm": "Ya, Tinggalkan",
       "cancel": "Lanjut Menulis"
+    },
+    "cameraModal": {
+      "title": "Ambil Foto dengan Kamera",
+      "subtitle": "Arahkan kamera ke objek lalu tekan tombol jepret.",
+      "capture": "Jepret Foto",
+      "switchCamera": "Ganti Kamera",
+      "close": "Tutup",
+      "loading": "Menyalakan kamera...",
+      "errorUnsupported": "Browser atau perangkat ini tidak mendukung akses kamera langsung.",
+      "errorPermission": "Izin akses kamera ditolak. Izinkan akses kamera di pengaturan browser Anda lalu coba lagi.",
+      "errorNotFound": "Kamera tidak ditemukan pada perangkat ini.",
+      "errorGeneric": "Gagal menyalakan kamera. Pastikan kamera tidak sedang digunakan aplikasi lain."
     }
   }
 }

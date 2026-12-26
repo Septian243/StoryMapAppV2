@@ -135,6 +135,54 @@ describe('StoryForm & Multi-Photo Compression', () => {
     expect(screen.getAllByAltText(/story photo/i)).toHaveLength(1);
   });
 
+  it('opens WebRTC camera modal on Ambil Foto, stops tracks on close, and shows permission error when denied', async () => {
+    const user = userEvent.setup();
+    const stopMock = vi.fn();
+    const mockStream = {
+      getTracks: () => [{ stop: stopMock }],
+    } as unknown as MediaStream;
+
+    const getUserMediaMock = vi.fn().mockResolvedValue(mockStream);
+    const enumerateDevicesMock = vi.fn().mockResolvedValue([{ kind: 'videoinput' }]);
+
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        getUserMedia: getUserMediaMock,
+        enumerateDevices: enumerateDevicesMock,
+      },
+    });
+
+    renderStoryForm(<StoryForm mode="create" />);
+
+    const takePhotoBtn = screen.getByRole('button', { name: /ambil foto/i });
+    await user.click(takePhotoBtn);
+
+    const modal = await screen.findByRole('dialog');
+    expect(within(modal).getByText(/ambil foto dengan kamera/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(getUserMediaMock).toHaveBeenCalledTimes(1);
+    });
+
+    // Closing modal stops active camera tracks
+    const closeButtons = within(modal).getAllByRole('button', { name: /^tutup$/i });
+    await user.click(closeButtons[1]!);
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(stopMock).toHaveBeenCalled();
+    });
+
+    // Permission denied displays friendly error inside camera modal
+    const deniedErr = new DOMException('Permission denied', 'NotAllowedError');
+    getUserMediaMock.mockRejectedValueOnce(deniedErr);
+
+    await user.click(takePhotoBtn);
+    const errModal = await screen.findByRole('dialog');
+    expect(await within(errModal).findByRole('alert')).toHaveTextContent(
+      /izin akses kamera ditolak/i,
+    );
+  });
+
   it('enforces sequential step locking and preserves typed data when photos are removed', async () => {
     const user = userEvent.setup();
     renderStoryForm(<StoryForm mode="create" />);
