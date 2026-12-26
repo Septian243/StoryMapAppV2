@@ -564,7 +564,7 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
       <main className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-8 sm:py-8">
       <form onSubmit={handlePreSubmit} className="space-y-6" noValidate>
         {/* Editorial Masthead Header with Back to Home Link & Labeled Mini Stepper */}
-        <div className="flex min-w-0 flex-col gap-4 border-b border-border-subtle/80 pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex min-w-0 flex-col gap-4 border-b border-border-subtle/80 pb-5 md:ml-[64px] lg:ml-[96px] lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <Link
               href="/"
@@ -691,7 +691,7 @@ export function StoryForm({ mode, initialStory }: StoryFormProps) {
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-md border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
+            className="rounded-md border border-status-danger/40 bg-status-danger/10 px-4 py-3 text-sm text-status-danger md:ml-[64px] lg:ml-[96px]"
           >
             {errorMessage}
           </div>
