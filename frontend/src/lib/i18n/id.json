@@ -284,5 +284,20 @@
       "errorNotFound": "Kamera tidak ditemukan pada perangkat ini.",
       "errorGeneric": "Gagal menyalakan kamera. Pastikan kamera tidak sedang digunakan aplikasi lain."
     }
+  },
+  "storyMap": {
+    "loading": "Memuat peta cerita...",
+    "scrollZoomHint": "Klik peta atau tahan Ctrl + gulir untuk memperbesar",
+    "zoomIn": "Perbesar peta",
+    "zoomOut": "Perkecil peta",
+    "myLocation": "Lokasi saya",
+    "locating": "Mencari posisi...",
+    "gpsUnsupported": "Browser ini tidak mendukung fitur GPS.",
+    "gpsFailed": "Gagal mendapatkan lokasi GPS.",
+    "approximateArea": "Perkiraan Area",
+    "readStory": "Baca Cerita",
+    "closePreview": "Tutup pratinjau",
+    "refreshingArea": "Memperbarui cerita di area ini...",
+    "mapRegionLabel": "Peta cerita interaktif"
   }
 }

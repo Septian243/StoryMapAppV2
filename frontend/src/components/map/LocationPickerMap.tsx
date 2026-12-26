@@ -4,7 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo } from 'react';
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
-import { useTheme } from '@/components/providers/ThemeProvider';
+import { OSM_TILE_ATTRIBUTION, OSM_TILE_URL } from '@/lib/map-tiles';
 import type { LocationPrivacy } from '@/types/story';
 
 export interface LocationPickerMapProps {
@@ -15,9 +15,6 @@ export interface LocationPickerMapProps {
 }
 
 const DEFAULT_CENTER: [number, number] = [-6.2088, 106.8456];
-
-const LIGHT_TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-const DARK_TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 
 function MapClickHandler({ onSelectPoint }: { onSelectPoint: (lat: number, lng: number) => void }) {
   useMapEvents({
@@ -46,15 +43,13 @@ export default function LocationPickerMap({
   privacy,
   onSelectPoint,
 }: LocationPickerMapProps) {
-  const { theme } = useTheme();
-
   const pinIcon = useMemo(
     () =>
       L.divIcon({
         className: 'storymap-picker-pin',
-        html: `<div style="width:28px;height:28px;border-radius:9999px;background:#3A7359;border:3px solid #FFFFFF;box-shadow:0 4px 12px rgba(0,0,0,0.35);"></div>`,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
+        html: `<svg width="34" height="44" viewBox="0 0 34 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.28));"><ellipse cx="17" cy="41.5" rx="6" ry="2.2" fill="rgba(0,0,0,0.22)"/><path d="M17 2C9.268 2 3 8.268 3 16c0 9.65 11.44 21.85 13.34 23.82a.92.92 0 0 0 1.32 0C19.56 37.85 31 25.65 31 16 31 8.268 24.732 2 17 2Z" fill="#EA4335" stroke="#C5221F" stroke-width="1.2"/><circle cx="17" cy="15.5" r="5.5" fill="#B31412"/></svg>`,
+        iconSize: [34, 44],
+        iconAnchor: [17, 42],
       }),
     [],
   );
@@ -65,13 +60,10 @@ export default function LocationPickerMap({
     <MapContainer
       center={center}
       zoom={lat !== null && lng !== null ? 13 : 5}
-      className="h-[300px] w-full rounded-xl z-0 sm:h-[340px]"
-      scrollWheelZoom={false}
+      className="storymap-leaflet z-0 h-[300px] w-full rounded-xl sm:h-[340px]"
+      scrollWheelZoom={true}
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>'
-        url={theme === 'dark' ? DARK_TILE_URL : LIGHT_TILE_URL}
-      />
+      <TileLayer attribution={OSM_TILE_ATTRIBUTION} url={OSM_TILE_URL} maxZoom={19} />
       <MapClickHandler onSelectPoint={onSelectPoint} />
       <MapCenterUpdater lat={lat} lng={lng} />
 
