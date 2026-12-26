@@ -2,6 +2,7 @@
 
 import { X } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { useI18n } from '@/components/providers/I18nProvider';
 import type { AuthUser } from '@/types/user';
@@ -31,6 +32,21 @@ export function MobileDrawer({
   onRequestLogout,
 }: MobileDrawerProps) {
   const { messages } = useI18n();
+  const pathname = usePathname();
+
+  const isHomeActive = pathname === '/';
+  const isBookmarksActive = pathname === '/bookmarks' || pathname?.startsWith('/bookmarks/');
+  const isModerationActive =
+    pathname === '/admin/moderation' || pathname?.startsWith('/admin/moderation/');
+  const isProfileActive = user ? pathname === `/profile/${user.username}` : false;
+  const isAddRoute = pathname === '/add' || pathname?.startsWith('/add/');
+
+  const getDrawerLinkClass = (active: boolean) =>
+    `flex min-h-[44px] items-center border-l-2 pl-3 pr-2 text-sm transition-colors duration-200 ${
+      active
+        ? 'border-accent font-semibold text-accent'
+        : 'border-transparent font-medium text-text-secondary hover:text-accent'
+    }`;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -80,14 +96,14 @@ export function MobileDrawer({
               <Link
                 href="/login"
                 onClick={onClose}
-                className="flex min-h-[44px] items-center justify-center rounded-md border border-border-subtle bg-surface px-4 text-sm font-medium text-text-primary hover:bg-subtle"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-full border border-border-subtle bg-transparent px-4 py-2 text-sm font-medium text-text-primary transition-colors duration-200 ease-out hover:bg-[var(--nav-ghost-hover-bg)] hover:text-[var(--nav-ghost-hover-text)]"
               >
                 {messages.nav.login}
               </Link>
               <Link
                 href="/register"
                 onClick={onClose}
-                className="mt-1 flex min-h-[44px] items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover"
+                className="mt-1.5 flex min-h-[44px] w-full items-center justify-center rounded-full bg-accent px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors duration-200 ease-out hover:bg-[var(--cta-write-hover-bg)]"
               >
                 {messages.nav.register}
               </Link>
@@ -115,11 +131,11 @@ export function MobileDrawer({
                 </div>
               </div>
 
-              {user.role === 'USER' && (
+              {user.role === 'USER' && !isAddRoute && (
                 <Link
                   href="/add"
                   onClick={onClose}
-                  className="mt-3 flex min-h-[44px] items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover"
+                  className="mt-3 flex min-h-[44px] w-full items-center justify-center rounded-full bg-accent px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors duration-200 ease-out hover:bg-[var(--cta-write-hover-bg)]"
                 >
                   {messages.nav.writeStory}
                 </Link>
@@ -127,19 +143,23 @@ export function MobileDrawer({
 
               <hr className="my-2 border-border-subtle" />
 
-              <Link
-                href="/"
-                onClick={onClose}
-                className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-text-primary hover:bg-subtle"
-              >
-                {messages.nav.home}
-              </Link>
+              {!isAddRoute && (
+                <Link
+                  href="/"
+                  onClick={onClose}
+                  aria-current={isHomeActive ? 'page' : undefined}
+                  className={getDrawerLinkClass(isHomeActive)}
+                >
+                  {messages.nav.home}
+                </Link>
+              )}
 
-              {user.role === 'USER' && (
+              {user.role === 'USER' && !isAddRoute && (
                 <Link
                   href="/bookmarks"
                   onClick={onClose}
-                  className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-text-primary hover:bg-subtle"
+                  aria-current={isBookmarksActive ? 'page' : undefined}
+                  className={getDrawerLinkClass(isBookmarksActive)}
                 >
                   {messages.nav.bookmarks}
                 </Link>
@@ -149,7 +169,8 @@ export function MobileDrawer({
                 <Link
                   href="/admin/moderation"
                   onClick={onClose}
-                  className="flex min-h-[44px] items-center justify-between rounded-md px-3 text-sm font-medium text-text-primary hover:bg-subtle"
+                  aria-current={isModerationActive ? 'page' : undefined}
+                  className={`${getDrawerLinkClass(isModerationActive)} justify-between`}
                 >
                   <span>{messages.nav.moderation}</span>
                   {pendingReportsCount > 0 && (
@@ -163,7 +184,8 @@ export function MobileDrawer({
               <Link
                 href={`/profile/${user.username}`}
                 onClick={onClose}
-                className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-text-primary hover:bg-subtle"
+                aria-current={isProfileActive ? 'page' : undefined}
+                className={getDrawerLinkClass(isProfileActive)}
               >
                 {messages.nav.profile}
               </Link>

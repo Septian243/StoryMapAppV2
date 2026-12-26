@@ -56,7 +56,7 @@ export function AuthCardLayout({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className={`animate-auth-canvas-enter relative flex min-h-screen flex-col overflow-x-hidden bg-[var(--auth-canvas)] px-4 transition-opacity duration-150 sm:px-6 motion-reduce:transition-none ${
+      className={`animate-auth-canvas-enter relative flex min-h-screen flex-col overflow-x-hidden bg-[var(--auth-canvas)] transition-opacity duration-150 motion-reduce:transition-none ${
         isExiting ? 'opacity-0' : 'opacity-100'
       }`}
     >
@@ -81,27 +81,27 @@ export function AuthCardLayout({ children }: { children: ReactNode }) {
         </g>
       </svg>
 
-      {/* Transparent Floating Top Controls */}
-      <header className="animate-auth-header-enter relative z-20 mx-auto flex w-full max-w-5xl shrink-0 items-center justify-between pt-5">
+      {/* Transparent Floating Top Controls (Aligned with Navbar) */}
+      <header className="animate-auth-header-enter relative z-20 flex h-14 w-full shrink-0 items-center justify-between px-5 sm:px-8 md:h-[68px]">
         <Link
           href="/"
           onClick={handleExitToHome}
-          className="inline-flex min-h-[44px] items-center gap-2 text-text-primary transition-opacity hover:opacity-80"
+          className="inline-flex min-h-[44px] items-center gap-2.5 text-text-primary transition-opacity hover:opacity-85"
         >
-          <Compass className="h-5 w-5 text-accent" aria-hidden="true" />
-          <span className="font-serif text-lg font-semibold tracking-tight sm:text-xl">
+          <Compass className="h-5 w-5 text-accent md:h-6 md:w-6" aria-hidden="true" />
+          <span className="font-serif text-lg font-semibold tracking-tight md:text-xl">
             {messages.brand.name}
           </span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <LangToggle />
           <ThemeToggle />
         </div>
       </header>
 
       {/* Centered Edge-to-Edge Card with Dual Sliding Swap (Photo Overlay z-20 above Form Panels z-10) */}
-      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-center justify-center py-4">
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-4 py-4 sm:px-6">
         <div className="animate-auth-card-enter relative flex w-full flex-col overflow-hidden rounded-3xl border border-border-subtle/70 bg-[var(--auth-card)] text-text-primary shadow-[0_20px_50px_-18px_rgba(22,24,23,0.14)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.5)] lg:block lg:h-[540px]">
           {/* Photo Overlay (z-20: Right on Login, slides smoothly over forms to Left on Register) */}
           <div

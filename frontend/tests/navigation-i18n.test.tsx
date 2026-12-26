@@ -132,4 +132,34 @@ describe('i18n & Role-Aware Responsive Navigation', () => {
     expect(container.firstChild).toBeNull();
     mockPathname.value = '/';
   });
+
+  it('applies soft-pill active state on /bookmarks and hides + Write Story CTA on /add', async () => {
+    const user = userEvent.setup();
+
+    mockPathname.value = '/bookmarks';
+    const { unmount } = renderNavbar({ user: REGULAR_USER });
+    const bookmarksLink = screen.getByRole('link', { name: 'Bookmarks' });
+    const homeLink = screen.getByRole('link', { name: 'Beranda' });
+    expect(bookmarksLink).toHaveAttribute('aria-current', 'page');
+    expect(bookmarksLink.className).toContain('text-accent');
+    expect(homeLink).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: '+ Tulis Cerita' })).toBeInTheDocument();
+    unmount();
+
+    mockPathname.value = '/add';
+    renderNavbar({ user: REGULAR_USER });
+    expect(screen.queryByRole('link', { name: '+ Tulis Cerita' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Beranda' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Bookmarks' })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('nav-sliding-indicator')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /menu akun/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /buka menu navigasi/i }));
+    const drawer = screen.getByRole('dialog', { name: 'Menu' });
+    expect(within(drawer).queryByRole('link', { name: '+ Tulis Cerita' })).not.toBeInTheDocument();
+    expect(within(drawer).queryByRole('link', { name: 'Beranda' })).not.toBeInTheDocument();
+    expect(within(drawer).queryByRole('link', { name: 'Bookmarks' })).not.toBeInTheDocument();
+
+    mockPathname.value = '/';
+  });
 });
