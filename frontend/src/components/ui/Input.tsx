@@ -4,7 +4,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   helperText?: string;
-  appearance?: 'default' | 'auth-dark' | 'editorial';
+  appearance?: 'default' | 'auth-dark' | 'editorial' | 'journal';
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
@@ -21,6 +21,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 
   const isAuthDark = appearance === 'auth-dark';
   const isEditorial = appearance === 'editorial';
+  const isJournal = appearance === 'journal';
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -42,13 +43,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             ? 'rounded-md bg-[#2C2D31] text-[#F2F4F2] placeholder:text-[#8C9099] focus-visible:ring-2 focus-visible:ring-[#EBD3A7]'
             : isEditorial
               ? 'rounded-xl bg-[var(--auth-input)] text-text-primary placeholder:text-text-muted focus-visible:border-accent/50 focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-accent/25'
-              : 'rounded-md bg-surface text-text-primary placeholder:text-text-muted focus-visible:ring-2 focus-visible:ring-accent'
+              : isJournal
+                ? 'rounded-xl bg-[var(--journal-field-bg)] text-text-primary backdrop-blur-sm placeholder:text-text-muted focus-visible:border-accent/50 focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed'
+                : 'rounded-md bg-surface text-text-primary placeholder:text-text-muted focus-visible:ring-2 focus-visible:ring-accent'
         } ${
           error
             ? 'border-status-danger'
             : isAuthDark
               ? 'border-[#3E3F44]'
-              : isEditorial
+              : isEditorial || isJournal
                 ? 'border-border-subtle/80'
                 : 'border-border-subtle'
         } ${className}`}

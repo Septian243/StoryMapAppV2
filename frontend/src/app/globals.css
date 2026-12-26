@@ -48,6 +48,15 @@
   /* StoryForm Step Timeline */
   --timeline-line: #D4CFC5;
   --timeline-line-done: rgba(47, 93, 70, 0.75);
+
+  /* Open Journal Canvas Surfaces & Ornaments */
+  --journal-field-bg: rgba(255, 255, 255, 0.78);
+  --journal-dropzone-bg: rgba(255, 255, 255, 0.52);
+  --journal-ornament-color: rgba(47, 93, 70, 0.075);
+  --journal-divider-color: rgba(22, 24, 23, 0.22);
+  --chapter-guide-border: rgba(214, 211, 203, 0.85);
+  --chapter-guide-border-done: rgba(47, 93, 70, 0.38);
+  --map-pill-bg: rgba(255, 255, 255, 0.88);
 }
 
 /* Light Mode Ambient Mesh Background */
@@ -103,6 +112,33 @@ body {
   /* StoryForm Step Timeline (Dark) */
   --timeline-line: #343C38;
   --timeline-line-done: rgba(134, 199, 165, 0.75);
+
+  /* Open Journal Canvas Surfaces & Ornaments (Dark) */
+  --journal-field-bg: rgba(26, 30, 28, 0.62);
+  --journal-dropzone-bg: rgba(255, 255, 255, 0.03);
+  --journal-ornament-color: rgba(235, 211, 167, 0.07);
+  --journal-divider-color: rgba(242, 244, 242, 0.22);
+  --chapter-guide-border: rgba(48, 56, 52, 0.85);
+  --chapter-guide-border-done: rgba(134, 199, 165, 0.38);
+  --map-pill-bg: rgba(24, 28, 26, 0.84);
+}
+
+.journal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+}
+
+.journal-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.journal-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.journal-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--border-subtle);
+  border-radius: 9999px;
 }
 
 [data-theme='dark'] body {

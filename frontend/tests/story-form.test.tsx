@@ -139,6 +139,9 @@ describe('StoryForm & Multi-Photo Compression', () => {
     const user = userEvent.setup();
     renderStoryForm(<StoryForm mode="create" />);
 
+    const backLink = screen.getByRole('link', { name: /kembali ke beranda/i });
+    expect(backLink).toHaveAttribute('href', '/');
+
     const titleInput = screen.getByLabelText(/judul cerita/i);
     const categorySelect = screen.getByLabelText(/kategori/i);
     const narrativeInput = screen.getByLabelText(/narasi cerita/i);
@@ -146,7 +149,7 @@ describe('StoryForm & Multi-Photo Compression', () => {
     const gpsButton = screen.getByRole('button', { name: /gunakan lokasi saya/i });
     const submitButton = screen.getByRole('button', { name: /publikasikan cerita/i });
 
-    // Initially Step 2 & Step 3 and submit are locked/disabled
+    // Initially Step 2, Step 3 & Step 4 (Publish) are locked/disabled
     expect(titleInput).toBeDisabled();
     expect(categorySelect).toBeDisabled();
     expect(narrativeInput).toBeDisabled();
@@ -155,6 +158,7 @@ describe('StoryForm & Multi-Photo Compression', () => {
     expect(submitButton).toBeDisabled();
     expect(screen.getByText(/lengkapi foto cerita terlebih dahulu/i)).toBeInTheDocument();
     expect(screen.getByText(/lengkapi detail cerita terlebih dahulu/i)).toBeInTheDocument();
+    expect(screen.getByText(/lengkapi lokasi & privasi terlebih dahulu/i)).toBeInTheDocument();
 
     // Upload 1 photo -> Step 2 unlocks, Step 3 remains locked
     const galleryInput = screen.getByLabelText(/pilih dari galeri/i) as HTMLInputElement;
@@ -175,6 +179,16 @@ describe('StoryForm & Multi-Photo Compression', () => {
 
     expect(locationInput).toBeEnabled();
     expect(gpsButton).toBeEnabled();
+
+    // Clear category with X button -> category resets to empty & Step 3 re-locks
+    const clearCategoryBtn = screen.getByRole('button', { name: /hapus pilihan kategori/i });
+    await user.click(clearCategoryBtn);
+    expect((categorySelect as HTMLSelectElement).value).toBe('');
+    expect(locationInput).toBeDisabled();
+
+    // Re-select category -> Step 3 unlocks again
+    await user.selectOptions(categorySelect, 'cat-1');
+    expect(locationInput).toBeEnabled();
 
     // Remove photo -> Step 2 & 3 re-lock without clearing typed text
     const removeButton = screen.getByRole('button', { name: /hapus foto/i });
@@ -231,12 +245,17 @@ describe('StoryForm & Multi-Photo Compression', () => {
     const narrativeInput = screen.getByLabelText(/narasi cerita/i);
     await user.type(narrativeInput, 'Kopi hangat di pagi hari.');
 
-    // Pick location via mocked map -> triggers Nominatim auto-fill
+    // Pick location via mocked map -> shows floating coordinates pill & triggers Nominatim auto-fill
     await user.click(screen.getByRole('button', { name: 'Mock Pick Bandung' }));
+    expect(screen.getByTestId('map-coordinates-pill')).toHaveTextContent('-6.91750, 107.61910');
     const locationInput = screen.getByLabelText(/nama lokasi/i) as HTMLInputElement;
     await waitFor(() => {
       expect(locationInput.value).toBe('Braga, Bandung, Indonesia');
     });
+
+    // Step 4 unlocks once Steps 1–3 are complete
+    expect(screen.getByText(/ceritamu siap dibagikan ke peta storymapapp/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /publikasikan cerita/i })).toBeEnabled();
 
     // Reject > 3000 characters
     fireEvent.change(narrativeInput, { target: { value: 'x'.repeat(3001) } });
