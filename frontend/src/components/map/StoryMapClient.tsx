@@ -2,7 +2,7 @@
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import 'leaflet.markercluster';
+import { MarkerClusterGroup } from 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { LocateFixed, Minus, Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type WheelEvent } from 'react';
@@ -90,20 +90,20 @@ interface PinClusterLayerProps {
 
 function PinClusterLayer({ pins, selectedPinId, onSelectPin }: PinClusterLayerProps) {
   const map = useMap();
-  const clusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
+  const clusterGroupRef = useRef<MarkerClusterGroup | null>(null);
 
   useEffect(() => {
-    const group = L.markerClusterGroup({
+    const group = new MarkerClusterGroup({
       showCoverageOnHover: false,
       spiderfyOnMaxZoom: true,
       maxClusterRadius: 48,
       iconCreateFunction: createClusterIcon,
     });
     clusterGroupRef.current = group;
-    map.addLayer(group);
+    map.addLayer(group as unknown as L.Layer);
 
     return () => {
-      map.removeLayer(group);
+      map.removeLayer(group as unknown as L.Layer);
       clusterGroupRef.current = null;
     };
   }, [map]);

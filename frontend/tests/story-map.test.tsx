@@ -25,24 +25,22 @@ vi.mock('leaflet', () => {
     }),
   }));
 
-  const markerClusterGroupFn = vi.fn(() => ({
-    clearLayers: mockClearLayers,
-    addLayers: mockAddLayers,
-  }));
-
   return {
     default: {
       divIcon: vi.fn((opts: unknown) => opts),
       marker: markerFn,
-      markerClusterGroup: markerClusterGroupFn,
     },
     divIcon: vi.fn((opts: unknown) => opts),
     marker: markerFn,
-    markerClusterGroup: markerClusterGroupFn,
   };
 });
 
-vi.mock('leaflet.markercluster', () => ({}));
+vi.mock('leaflet.markercluster', () => ({
+  MarkerClusterGroup: vi.fn(() => ({
+    clearLayers: mockClearLayers,
+    addLayers: mockAddLayers,
+  })),
+}));
 
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }: { children: ReactNode }) => (

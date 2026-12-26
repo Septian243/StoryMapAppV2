@@ -52,7 +52,7 @@ export function createPhotoPinIcon(pin: MapPinItem, isSelected: boolean): L.DivI
   });
 }
 
-export function createClusterIcon(cluster: L.MarkerCluster): L.DivIcon {
+export function createClusterIcon(cluster: { getChildCount: () => number }): L.DivIcon {
   const count = cluster.getChildCount();
   const size = count >= 50 ? 52 : count >= 10 ? 48 : 44;
 

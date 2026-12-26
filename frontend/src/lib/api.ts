@@ -38,15 +38,17 @@ export class ApiError extends Error {
   }
 }
 
+export interface ApiPaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  hasMore: boolean;
+}
+
 interface ApiResponseEnvelope<T> {
   success: boolean;
   data?: T;
-  meta?: {
-    page?: number;
-    limit?: number;
-    total?: number;
-    hasMore?: boolean;
-  };
+  meta?: ApiPaginationMeta;
   error?: {
     code: string;
     message: string;
@@ -88,4 +90,43 @@ export async function apiFetch<T>(
   }
 
   return payload.data as T;
+}
+
+export async function apiFetchWithMeta<T>(
+  path: string,
+  options: RequestInit & { token?: string | null } = {},
+): Promise<{ data: T; meta: ApiPaginationMeta }> {
+  const { token, headers, body, ...rest } = options;
+  const resolvedToken = token !== undefined ? token : getStoredToken();
+
+  const mergedHeaders = new Headers(headers);
+  if (!(body instanceof FormData) && !mergedHeaders.has('Content-Type')) {
+    mergedHeaders.set('Content-Type', 'application/json');
+  }
+  if (resolvedToken && !mergedHeaders.has('Authorization')) {
+    mergedHeaders.set('Authorization', `Bearer ${resolvedToken}`);
+  }
+
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+    ...rest,
+    headers: mergedHeaders,
+    body,
+  });
+
+  const payload = (await response.json().catch(() => null)) as ApiResponseEnvelope<T> | null;
+
+  if (!response.ok || !payload?.success) {
+    throw new ApiError(
+      response.status,
+      payload?.error?.code ?? 'REQUEST_FAILED',
+      payload?.error?.message ?? `Request failed with status ${response.status}`,
+      payload?.error?.details,
+    );
+  }
+
+  return {
+    data: payload.data as T,
+    meta: payload.meta ?? { page: 1, limit: 12, total: 0, hasMore: false },
+  };
 }

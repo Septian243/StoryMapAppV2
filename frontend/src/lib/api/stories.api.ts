@@ -1,5 +1,44 @@
-import { apiFetch } from '@/lib/api';
+import { apiFetch, apiFetchWithMeta, type ApiPaginationMeta } from '@/lib/api';
 import type { MapPinItem, StoryItem } from '@/types/story';
+
+export type StorySort = 'latest' | 'trending' | 'popular';
+
+export interface ListStoriesParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  category?: string;
+  bounds?: string;
+  sort?: StorySort;
+}
+
+export interface ListStoriesResponse {
+  stories: StoryItem[];
+  meta: ApiPaginationMeta;
+}
+
+export async function listStoriesApi(
+  params?: ListStoriesParams,
+  signal?: AbortSignal,
+): Promise<ListStoriesResponse> {
+  const searchParams = new URLSearchParams();
+  if (params?.page) searchParams.set('page', String(params.page));
+  if (params?.limit) searchParams.set('limit', String(params.limit));
+  if (params?.search) searchParams.set('search', params.search);
+  if (params?.category) searchParams.set('category', params.category);
+  if (params?.bounds) searchParams.set('bounds', params.bounds);
+  if (params?.sort) searchParams.set('sort', params.sort);
+
+  const qs = searchParams.toString();
+  const result = await apiFetchWithMeta<StoryItem[]>(
+    `/stories${qs ? `?${qs}` : ''}`,
+    { signal },
+  );
+  return {
+    stories: result.data,
+    meta: result.meta,
+  };
+}
 
 export interface GetMapPinsParams {
   bounds?: string;

@@ -299,5 +299,33 @@
     "closePreview": "Close preview",
     "refreshingArea": "Updating stories in this area...",
     "mapRegionLabel": "Interactive story map"
+  },
+  "home": {
+    "searchPlaceholder": "Search titles, stories, or places...",
+    "clearSearch": "Clear search",
+    "allCategories": "All",
+    "sortLabel": "Sort stories",
+    "sortLatest": "Latest",
+    "sortTrending": "Trending (30d)",
+    "sortPopular": "Most Popular",
+    "storiesInArea": "{count} stories found",
+    "noStoriesTitle": "No stories in this area yet",
+    "noStoriesDesc": "Be the first to share a travel note or local gem around here.",
+    "noStoriesFilteredDesc": "Try adjusting your search keywords, category, or panning the map.",
+    "resetFilters": "Reset Filters",
+    "writeFirstStory": "+ Write the First Story",
+    "loadError": "Failed to load stories. Check your connection and try again.",
+    "loadMoreError": "Failed to load more stories.",
+    "retry": "Try Again",
+    "loadingMore": "Loading more stories...",
+    "endOfFeed": "You've reached the end of stories in this area.",
+    "bookmarkAction": "Bookmark story",
+    "bookmarkedAction": "Remove bookmark",
+    "justNow": "Just now",
+    "minutesAgo": "{n}m ago",
+    "hoursAgo": "{n}h ago",
+    "daysAgo": "{n}d ago",
+    "sheetToggleLabel": "Resize stories sheet",
+    "sheetPeekHint": "Pull up to browse stories"
   }
 }

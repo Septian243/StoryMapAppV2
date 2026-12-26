@@ -299,5 +299,33 @@
     "closePreview": "Tutup pratinjau",
     "refreshingArea": "Memperbarui cerita di area ini...",
     "mapRegionLabel": "Peta cerita interaktif"
+  },
+  "home": {
+    "searchPlaceholder": "Cari judul, kisah, atau nama tempat...",
+    "clearSearch": "Hapus pencarian",
+    "allCategories": "Semua",
+    "sortLabel": "Urutkan cerita",
+    "sortLatest": "Terbaru",
+    "sortTrending": "Hangat Bulan Ini",
+    "sortPopular": "Terpopuler",
+    "storiesInArea": "{count} cerita ditemukan",
+    "noStoriesTitle": "Belum ada cerita di area ini",
+    "noStoriesDesc": "Jadilah yang pertama membagikan kisah perjalanan atau sudut menarik di sekitar sini.",
+    "noStoriesFilteredDesc": "Coba ubah kata kunci pencarian, kategori, atau geser peta ke area lain.",
+    "resetFilters": "Reset Filter",
+    "writeFirstStory": "+ Tulis Cerita Pertama",
+    "loadError": "Gagal memuat daftar cerita. Periksa koneksi lalu coba lagi.",
+    "loadMoreError": "Gagal memuat cerita berikutnya.",
+    "retry": "Coba Lagi",
+    "loadingMore": "Memuat cerita lainnya...",
+    "endOfFeed": "Kamu telah melihat semua cerita di area ini.",
+    "bookmarkAction": "Simpan cerita",
+    "bookmarkedAction": "Hapus dari tersimpan",
+    "justNow": "Baru saja",
+    "minutesAgo": "{n} menit lalu",
+    "hoursAgo": "{n} jam lalu",
+    "daysAgo": "{n} hari lalu",
+    "sheetToggleLabel": "Ubah tinggi daftar cerita",
+    "sheetPeekHint": "Tarik ke atas untuk jelajahi cerita"
   }
 }
