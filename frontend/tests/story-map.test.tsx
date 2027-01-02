@@ -5,12 +5,15 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from './mocks/server';
 
-const { mockAddLayer, mockRemoveLayer, mockClearLayers, mockAddLayers } = vi.hoisted(() => ({
-  mockAddLayer: vi.fn(),
-  mockRemoveLayer: vi.fn(),
-  mockClearLayers: vi.fn(),
-  mockAddLayers: vi.fn(),
-}));
+const { mockAddLayer, mockRemoveLayer, mockClearLayers, mockAddLayers, mockZoomIn, mockZoomOut } =
+  vi.hoisted(() => ({
+    mockAddLayer: vi.fn(),
+    mockRemoveLayer: vi.fn(),
+    mockClearLayers: vi.fn(),
+    mockAddLayers: vi.fn(),
+    mockZoomIn: vi.fn(),
+    mockZoomOut: vi.fn(),
+  }));
 
 const { markerClickHandlers } = vi.hoisted(() => ({
   markerClickHandlers: [] as Array<() => void>,
@@ -57,8 +60,8 @@ vi.mock('react-leaflet', () => ({
   useMap: () => ({
     addLayer: mockAddLayer,
     removeLayer: mockRemoveLayer,
-    zoomIn: vi.fn(),
-    zoomOut: vi.fn(),
+    zoomIn: mockZoomIn,
+    zoomOut: mockZoomOut,
     setView: vi.fn(),
     scrollWheelZoom: {
       enable: vi.fn(),
@@ -229,7 +232,7 @@ describe('StoryMap, PhotoPinMarker & Cloudinary Utilities', () => {
   });
 
   it('renders StoryMapClient with cluster markers, approximate circles, scroll-zoom hint, and pin preview', async () => {
-    renderWithProviders(<StoryMapClient initialPins={SAMPLE_PINS} />);
+    renderWithProviders(<StoryMapClient initialPins={SAMPLE_PINS} lockScrollZoom={true} />);
 
     await waitFor(() => {
       expect(mockAddLayers).toHaveBeenCalled();
@@ -241,16 +244,21 @@ describe('StoryMap, PhotoPinMarker & Cloudinary Utilities', () => {
     expect(approxCircles[0]).toHaveAttribute('data-center', '-6.8112,107.6188');
     expect(approxCircles[0]).toHaveAttribute('data-radius', '2000');
 
-    // Wheel scroll while locked displays scroll-zoom hint
+    // Wheel scroll while locked displays scroll-zoom hint without zooming
     const mapContainer = screen.getByTestId('story-map-container');
     fireEvent.wheel(mapContainer, { deltaY: 100 });
     expect(screen.getByTestId('scroll-zoom-hint')).toHaveTextContent(
-      /klik peta atau tahan ctrl \+ gulir untuk memperbesar/i,
+      /tahan (ctrl|⌘) \+ scroll untuk memperbesar peta/i,
     );
+    expect(mockZoomIn).not.toHaveBeenCalled();
+    expect(mockZoomOut).not.toHaveBeenCalled();
+
+    // Ctrl + wheel zooms in
+    fireEvent.wheel(mapContainer, { deltaY: -100, ctrlKey: true });
+    expect(mockZoomIn).toHaveBeenCalledTimes(1);
 
     // Clicking first pin opens MapPreviewCard
     expect(markerClickHandlers.length).toBeGreaterThan(0);
-    fireEvent(mapContainer, new Event('click'));
     markerClickHandlers[0]!();
     expect(await screen.findByTestId('map-preview-card')).toHaveTextContent('Kopi Pagi di Braga');
   });

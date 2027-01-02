@@ -287,7 +287,8 @@
   },
   "storyMap": {
     "loading": "Loading story map...",
-    "scrollZoomHint": "Click the map or hold Ctrl + scroll to zoom",
+    "scrollZoomHint": "Hold Ctrl + scroll to zoom the map",
+    "scrollZoomHintMac": "Hold ⌘ + scroll to zoom the map",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "myLocation": "My location",
@@ -326,6 +327,9 @@
     "hoursAgo": "{n}h ago",
     "daysAgo": "{n}d ago",
     "sheetToggleLabel": "Resize stories sheet",
-    "sheetPeekHint": "Pull up to browse stories"
+    "sheetPeekHint": "Pull up to browse stories",
+    "archiveEyebrow": "TRAVEL ARCHIVE",
+    "archiveTitle": "Stories from the Map",
+    "archiveMapBadge": "ARCHIVE · {count} STORIES"
   }
 }

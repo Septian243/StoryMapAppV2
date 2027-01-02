@@ -57,6 +57,24 @@
   --chapter-guide-border: rgba(214, 211, 203, 0.85);
   --chapter-guide-border-done: rgba(47, 93, 70, 0.38);
   --map-pill-bg: rgba(255, 255, 255, 0.88);
+  --atlas-glass-bg: rgba(251, 249, 245, 0.75);
+  --atlas-glass-border: rgba(255, 255, 255, 0.7);
+  --atlas-search-bg: rgba(251, 249, 245, 0.6);
+  --atlas-search-hover-bg: rgba(251, 249, 245, 0.75);
+  --atlas-search-focus-bg: rgba(251, 249, 245, 0.85);
+  --atlas-category-bg: rgba(251, 249, 245, 0.45);
+  --atlas-category-border: rgba(255, 255, 255, 0.65);
+  --atlas-control-bg: rgba(251, 249, 245, 0.75);
+  --atlas-tab-hover-bg: rgba(255, 255, 255, 0.5);
+  --atlas-dock-bg: rgba(251, 249, 245, 0.65);
+  --atlas-dock-hover-bg: rgba(251, 249, 245, 0.78);
+  --atlas-dock-focus-bg: rgba(251, 249, 245, 0.88);
+  --atlas-dock-border: rgba(255, 255, 255, 0.75);
+  --atlas-dock-divider: rgba(214, 211, 203, 0.7);
+  --atlas-paper-bg: #FBF9F5;
+  --atlas-paper-card-bg: rgba(251, 249, 245, 0.95);
+  --atlas-paper-border: #D6D3CB;
+  --atlas-paper-hover: #F2EFE8;
 }
 
 /* Light Mode Ambient Mesh Background */
@@ -121,6 +139,24 @@ body {
   --chapter-guide-border: rgba(48, 56, 52, 0.85);
   --chapter-guide-border-done: rgba(134, 199, 165, 0.38);
   --map-pill-bg: rgba(24, 28, 26, 0.84);
+  --atlas-glass-bg: rgba(28, 25, 23, 0.7);
+  --atlas-glass-border: rgba(68, 64, 60, 0.7);
+  --atlas-search-bg: rgba(28, 25, 23, 0.55);
+  --atlas-search-hover-bg: rgba(28, 25, 23, 0.7);
+  --atlas-search-focus-bg: rgba(28, 25, 23, 0.8);
+  --atlas-category-bg: rgba(28, 25, 23, 0.45);
+  --atlas-category-border: rgba(68, 64, 60, 0.6);
+  --atlas-control-bg: rgba(28, 25, 23, 0.7);
+  --atlas-tab-hover-bg: rgba(41, 37, 36, 0.6);
+  --atlas-dock-bg: rgba(28, 25, 23, 0.6);
+  --atlas-dock-hover-bg: rgba(28, 25, 23, 0.72);
+  --atlas-dock-focus-bg: rgba(28, 25, 23, 0.82);
+  --atlas-dock-border: rgba(68, 64, 60, 0.7);
+  --atlas-dock-divider: rgba(68, 64, 60, 0.6);
+  --atlas-paper-bg: #1C1B18;
+  --atlas-paper-card-bg: rgba(28, 27, 24, 0.95);
+  --atlas-paper-border: #3A3832;
+  --atlas-paper-hover: #262420;
 }
 
 .journal-scrollbar {
@@ -139,6 +175,15 @@ body {
 .journal-scrollbar::-webkit-scrollbar-thumb {
   background-color: var(--border-subtle);
   border-radius: 9999px;
+}
+
+.atlas-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.atlas-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 [data-theme='dark'] body {
@@ -317,10 +362,10 @@ body {
 }
 
 .storymap-leaflet .leaflet-tile-pane {
-  filter: saturate(0.86) contrast(0.96) brightness(1.01);
+  filter: saturate(0.75) sepia(0.08) contrast(0.96);
   transition: filter 220ms ease;
 }
 
 [data-theme='dark'] .storymap-leaflet .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(0.82);
+  filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(90%) saturate(0.72);
 }

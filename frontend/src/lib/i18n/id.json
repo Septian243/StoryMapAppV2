@@ -287,7 +287,8 @@
   },
   "storyMap": {
     "loading": "Memuat peta cerita...",
-    "scrollZoomHint": "Klik peta atau tahan Ctrl + gulir untuk memperbesar",
+    "scrollZoomHint": "Tahan Ctrl + scroll untuk memperbesar peta",
+    "scrollZoomHintMac": "Tahan ⌘ + scroll untuk memperbesar peta",
     "zoomIn": "Perbesar peta",
     "zoomOut": "Perkecil peta",
     "myLocation": "Lokasi saya",
@@ -326,6 +327,9 @@
     "hoursAgo": "{n} jam lalu",
     "daysAgo": "{n} hari lalu",
     "sheetToggleLabel": "Ubah tinggi daftar cerita",
-    "sheetPeekHint": "Tarik ke atas untuk jelajahi cerita"
+    "sheetPeekHint": "Tarik ke atas untuk jelajahi cerita",
+    "archiveEyebrow": "ARSIP PERJALANAN",
+    "archiveTitle": "Cerita dari Peta",
+    "archiveMapBadge": "ARSIP · {count} CERITA"
   }
 }

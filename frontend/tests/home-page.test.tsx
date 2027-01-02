@@ -203,7 +203,9 @@ describe('Home Page Explorer (Guest, Filters, Map Bounds & Infinite Scroll)', ()
 
     renderHome(<HomeExplorer />);
 
+    expect(screen.getByText('Cerita dari Peta')).toBeInTheDocument();
     expect(await screen.findByText('Senja di Punclut')).toBeInTheDocument();
+    expect(screen.getByTestId('map-story-count-badge')).toHaveTextContent('ARSIP · 1 CERITA');
     expect(screen.getByTestId('story-card-s-1').querySelector('a')).toHaveAttribute(
       'href',
       '/story/s-1',

@@ -37,7 +37,6 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
   const router = useRouter();
   const pathname = usePathname();
   const user = userProp !== undefined ? userProp : (auth?.user ?? null);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
@@ -99,15 +98,6 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
   }, [updateIndicator]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 12);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
     if (!isDropdownOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -157,13 +147,7 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
   return (
     <>
       {/* Desktop Sticky Top Navbar (68px) */}
-      <header
-        className={`animate-navbar-enter sticky top-0 z-40 hidden h-[68px] transition-colors duration-200 md:block ${
-          isScrolled
-            ? 'border-b border-border-subtle bg-glass backdrop-blur-md'
-            : 'border-b border-transparent bg-transparent'
-        }`}
-      >
+      <header className="animate-navbar-enter sticky top-0 z-[500] hidden h-[68px] border-b border-border-subtle/80 bg-[var(--atlas-paper-bg)] shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors duration-200 md:block">
         <div className="grid h-full w-full grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
           <Link
             href="/"
@@ -330,7 +314,7 @@ export function Navbar({ user: userProp, pendingReportsCount = 0, onLogout }: Na
       </header>
 
       {/* Mobile Top Bar (56px) */}
-      <header className="animate-navbar-enter sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border-subtle bg-glass px-5 backdrop-blur-md sm:px-8 md:hidden">
+      <header className="animate-navbar-enter sticky top-0 z-[500] flex h-14 items-center justify-between border-b border-border-subtle/80 bg-[var(--atlas-paper-bg)] px-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors duration-200 sm:px-8 md:hidden">
         <Link href="/" className="flex items-center gap-2 text-text-primary">
           <Compass className="h-5 w-5 text-accent" aria-hidden="true" />
           <span className="font-serif text-lg font-semibold tracking-tight">

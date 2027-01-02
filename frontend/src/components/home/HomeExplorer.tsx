@@ -4,7 +4,6 @@ import { ChevronDown, Compass, RefreshCw, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CategoryPillBar } from '@/components/home/CategoryPillBar';
-import { MobileBottomSheet } from '@/components/home/MobileBottomSheet';
 import { StoryMap, type MapBounds } from '@/components/map/StoryMap';
 import { useOptionalAuth } from '@/components/providers/AuthProvider';
 import { useI18n } from '@/components/providers/I18nProvider';
@@ -17,31 +16,10 @@ import type { Category, StoryItem } from '@/types/story';
 
 const PAGE_LIMIT = 12;
 
-function useIsDesktop(): boolean {
-  const [isDesktop, setIsDesktop] = useState(true);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return;
-    }
-    const mq = window.matchMedia('(min-width: 768px)');
-    setIsDesktop(mq.matches);
-
-    const onChange = (event: MediaQueryListEvent) => {
-      setIsDesktop(event.matches);
-    };
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  return isDesktop;
-}
-
 export function HomeExplorer() {
   const { messages } = useI18n();
   const auth = useOptionalAuth();
   const user = auth?.user ?? null;
-  const isDesktop = useIsDesktop();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchInput, setSearchInput] = useState('');
@@ -177,253 +155,197 @@ export function HomeExplorer() {
     setSort('latest');
   };
 
-  const renderSortSelect = (compact = false) => (
-    <div className="relative shrink-0">
-      <select
-        aria-label={messages.home.sortLabel}
-        value={sort}
-        onChange={(e) => setSort(e.target.value as StorySort)}
-        className={`appearance-none rounded-pill border border-border-subtle bg-surface pr-9 font-medium text-text-primary transition-colors focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-          compact ? 'min-h-[36px] pl-3 text-xs' : 'min-h-[42px] pl-4 text-sm'
-        }`}
+  return (
+    <main className="w-full max-w-full overflow-x-clip bg-canvas">
+      {/* Stage 1: Full-Bleed Edge-to-Edge Interactive Atlas */}
+      <section
+        aria-label={messages.storyMap.mapRegionLabel}
+        className="relative h-[58vh] min-h-[400px] w-full md:h-[64vh] md:min-h-[480px] lg:h-[70vh] lg:min-h-[540px] lg:max-h-[780px]"
       >
-        <option value="latest">{messages.home.sortLatest}</option>
-        <option value="trending">{messages.home.sortTrending}</option>
-        <option value="popular">{messages.home.sortPopular}</option>
-      </select>
-      <ChevronDown
-        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
-        aria-hidden="true"
-      />
-    </div>
-  );
-
-  const renderFeedContent = (isMobileLayout: boolean) => {
-    if (isInitialLoading) {
-      return (
-        <div
-          className={`grid gap-6 ${
-            isMobileLayout ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-          }`}
-        >
-          {Array.from({ length: isMobileLayout ? 2 : 6 }).map((_, idx) => (
-            <StoryCardSkeleton key={idx} />
-          ))}
-        </div>
-      );
-    }
-
-    if (error) {
-      return (
-        <div
-          role="alert"
-          className="flex flex-col items-center justify-center rounded-card border border-status-danger/30 bg-surface px-6 py-12 text-center shadow-sm"
-        >
-          <p className="max-w-md text-sm text-text-secondary">{error}</p>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="mt-4"
-            onClick={() => void fetchBatch(1, 'replace')}
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            <span>{messages.home.retry}</span>
-          </Button>
-        </div>
-      );
-    }
-
-    if (stories.length === 0) {
-      return (
-        <div className="flex flex-col items-center justify-center rounded-card border border-border-subtle bg-surface px-6 py-14 text-center shadow-sm">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent">
-            <Compass className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h2 className="font-serif text-xl font-semibold text-text-primary">
-            {messages.home.noStoriesTitle}
-          </h2>
-          <p className="mt-1.5 max-w-md text-sm text-text-secondary">
-            {hasActiveFilters ? messages.home.noStoriesFilteredDesc : messages.home.noStoriesDesc}
-          </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            {hasActiveFilters && (
-              <Button type="button" variant="secondary" size="sm" onClick={handleResetFilters}>
-                {messages.home.resetFilters}
-              </Button>
-            )}
-            {user?.role === 'USER' && (
-              <Link
-                href="/add"
-                className="inline-flex min-h-[40px] items-center justify-center rounded-pill bg-accent px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-accent-hover"
-              >
-                {messages.home.writeFirstStory}
-              </Link>
-            )}
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <>
-        <div
-          className={`grid gap-6 ${
-            isMobileLayout ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-          }`}
-        >
-          {stories.map((story) => (
-            <StoryCard key={story.id} story={story} />
-          ))}
-        </div>
-
-        {/* Infinite Scroll Sentinel & Status */}
-        <div ref={sentinelRef} className="mt-8 flex flex-col items-center justify-center py-4">
-          {isLoadingMore && (
-            <div role="status" className="flex items-center gap-2.5 text-sm text-text-secondary">
-              <span
-                className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent"
-                aria-hidden="true"
-              />
-              <span>{messages.home.loadingMore}</span>
-            </div>
-          )}
-
-          {loadMoreError && (
-            <div role="alert" className="flex flex-col items-center gap-2 text-center">
-              <p className="text-sm text-status-danger">{loadMoreError}</p>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => void fetchBatch(page + 1, 'append')}
-              >
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                <span>{messages.home.retry}</span>
-              </Button>
-            </div>
-          )}
-
-          {!hasMore && !isLoadingMore && !loadMoreError && stories.length > 0 && (
-            <p className="text-xs text-text-muted">{messages.home.endOfFeed}</p>
-          )}
-        </div>
-      </>
-    );
-  };
-
-  if (!isDesktop) {
-    return (
-      <main className="relative h-[calc(100vh-56px)] w-full overflow-hidden">
         <StoryMap
+          variant="full-bleed"
           search={debouncedSearch}
           category={selectedCategory}
-          lockScrollZoom={false}
+          lockScrollZoom={true}
           onBoundsChange={setBounds}
-          className="h-full w-full rounded-none border-0 shadow-none"
+          className="h-full w-full"
         />
 
-        {/* Floating Search & Category Pills over Full-Screen Mobile Map */}
-        <div className="pointer-events-none absolute inset-x-3 top-3 z-[430] space-y-2">
-          <div className="pointer-events-auto relative">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={messages.home.searchPlaceholder}
-              aria-label={messages.home.searchPlaceholder}
-              className="min-h-[42px] w-full rounded-pill border border-border-subtle bg-glass pl-10 pr-10 text-sm text-text-primary shadow-sm backdrop-blur-md placeholder:text-text-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => setSearchInput('')}
-                aria-label={messages.home.clearSearch}
-                className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-text-muted hover:text-text-primary"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
+        {/* Top-Center Frosted-Glass Unified Filter Dock (Search + Categories) */}
+        <div className="pointer-events-none absolute inset-x-3 top-4 z-[430] flex justify-center sm:inset-x-6">
+          <div className="pointer-events-auto w-full max-w-[700px] overflow-hidden rounded-2xl border border-[var(--atlas-dock-border)] bg-[var(--atlas-dock-bg)] shadow-sm backdrop-blur-md transition-colors hover:bg-[var(--atlas-dock-hover-bg)] focus-within:bg-[var(--atlas-dock-focus-bg)]">
+            {/* Top Row: Centered Search Input */}
+            <div className="relative flex w-full items-center justify-center border-b border-[var(--atlas-dock-divider)] px-10 py-2.5">
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder={messages.home.searchPlaceholder}
+                aria-label={messages.home.searchPlaceholder}
+                className="w-full bg-transparent text-center text-sm text-text-primary placeholder:text-transparent focus:outline-none"
+              />
+              {!searchInput && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 px-10 text-sm text-text-secondary/85"
+                >
+                  <Search className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{messages.home.searchPlaceholder}</span>
+                </div>
+              )}
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => setSearchInput('')}
+                  aria-label={messages.home.clearSearch}
+                  className="absolute right-3.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-[var(--atlas-tab-hover-bg)] hover:text-text-primary"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
 
-          <div className="pointer-events-auto">
+            {/* Bottom Row: Editorial Underline Category Tabs */}
             <CategoryPillBar
               categories={categories}
               selectedSlug={selectedCategory}
               onSelectCategory={setSelectedCategory}
-              compact
             />
           </div>
         </div>
 
-        <MobileBottomSheet storyCount={total || stories.length} headerRight={renderSortSelect(true)}>
-          {renderFeedContent(true)}
-        </MobileBottomSheet>
-      </main>
-    );
-  }
-
-  return (
-    <main className="mx-auto w-full max-w-[1200px] px-5 pb-12 pt-4 sm:px-8">
-      {/* Desktop Hero Interactive StoryMap */}
-      <StoryMap
-        search={debouncedSearch}
-        category={selectedCategory}
-        lockScrollZoom={true}
-        onBoundsChange={setBounds}
-        className="h-[55vh] min-h-[420px] max-h-[560px] w-full"
-      />
-
-      {/* Control Bar: Search, Category Pills & Sort */}
-      <section className="mt-6 space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1 sm:max-w-md">
-            <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={messages.home.searchPlaceholder}
-              aria-label={messages.home.searchPlaceholder}
-              className="min-h-[44px] w-full rounded-pill border border-border-subtle bg-surface pl-10 pr-10 text-sm text-text-primary shadow-sm placeholder:text-text-muted focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => setSearchInput('')}
-                aria-label={messages.home.clearSearch}
-                className="absolute right-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-text-muted hover:bg-subtle hover:text-text-primary"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <span className="text-xs font-medium text-text-muted">
-              {messages.home.storiesInArea.replace('{count}', String(total || stories.length))}
-            </span>
-            {renderSortSelect(false)}
-          </div>
+        {/* Bottom-Left Cartographic Index Badge */}
+        <div
+          data-testid="map-story-count-badge"
+          className="pointer-events-none absolute bottom-3 left-3 z-[420] rounded-md border border-[var(--atlas-paper-border)] bg-[var(--atlas-paper-bg)] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-text-secondary shadow-sm"
+        >
+          {messages.home.archiveMapBadge.replace('{count}', String(total || stories.length))}
         </div>
-
-        <CategoryPillBar
-          categories={categories}
-          selectedSlug={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-        />
       </section>
 
-      {/* Uniform StoryCard Grid (3 columns desktop, 2 tablet, 1 mobile) */}
-      <section className="mt-6" aria-label={messages.nav.home}>
-        {renderFeedContent(false)}
+      {/* Stage 2: Open Editorial Journal Archive Below Map */}
+      <section className="mx-auto w-full max-w-[1440px] px-5 pb-16 pt-6 sm:px-8">
+        {/* Editorial Archive Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border-subtle/80 pb-4">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent/85">
+              {messages.home.archiveEyebrow}
+            </p>
+            <h1 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
+              {messages.home.archiveTitle}
+            </h1>
+          </div>
+
+          <div className="relative shrink-0">
+            <select
+              aria-label={messages.home.sortLabel}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as StorySort)}
+              className="min-h-[38px] appearance-none rounded-lg border border-border-subtle bg-[var(--journal-field-bg)] pl-3.5 pr-9 text-sm font-medium text-text-primary transition-colors focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <option value="latest">{messages.home.sortLatest}</option>
+              <option value="trending">{messages.home.sortTrending}</option>
+              <option value="popular">{messages.home.sortPopular}</option>
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+
+        {/* Feed States: Loading Skeleton, Error, Empty, or Frameless Editorial Grid */}
+        {isInitialLoading ? (
+          <div className="grid grid-cols-1 gap-x-8 gap-y-10 py-8 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <StoryCardSkeleton key={idx} />
+            ))}
+          </div>
+        ) : error ? (
+          <div
+            role="alert"
+            className="flex flex-col items-center justify-center py-16 text-center"
+          >
+            <p className="max-w-md text-sm text-text-secondary">{error}</p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="mt-4"
+              onClick={() => void fetchBatch(1, 'replace')}
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <span>{messages.home.retry}</span>
+            </Button>
+          </div>
+        ) : stories.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-subtle/70 text-accent">
+              <Compass className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h2 className="font-serif text-xl font-semibold text-text-primary">
+              {messages.home.noStoriesTitle}
+            </h2>
+            <p className="mt-1.5 max-w-md text-sm text-text-secondary">
+              {hasActiveFilters ? messages.home.noStoriesFilteredDesc : messages.home.noStoriesDesc}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              {hasActiveFilters && (
+                <Button type="button" variant="secondary" size="sm" onClick={handleResetFilters}>
+                  {messages.home.resetFilters}
+                </Button>
+              )}
+              {user?.role === 'USER' && (
+                <Link
+                  href="/add"
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-accent-hover"
+                >
+                  {messages.home.writeFirstStory}
+                </Link>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-x-8 gap-y-10 py-8 md:grid-cols-2 lg:grid-cols-3">
+              {stories.map((story) => (
+                <StoryCard key={story.id} story={story} />
+              ))}
+            </div>
+
+            {/* Infinite Scroll Sentinel & Status */}
+            <div ref={sentinelRef} className="mt-4 flex flex-col items-center justify-center py-4">
+              {isLoadingMore && (
+                <div role="status" className="flex items-center gap-2.5 text-sm text-text-secondary">
+                  <span
+                    className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent"
+                    aria-hidden="true"
+                  />
+                  <span>{messages.home.loadingMore}</span>
+                </div>
+              )}
+
+              {loadMoreError && (
+                <div role="alert" className="flex flex-col items-center gap-2 text-center">
+                  <p className="text-sm text-status-danger">{loadMoreError}</p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void fetchBatch(page + 1, 'append')}
+                  >
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    <span>{messages.home.retry}</span>
+                  </Button>
+                </div>
+              )}
+
+              {!hasMore && !isLoadingMore && !loadMoreError && stories.length > 0 && (
+                <p className="text-xs text-text-muted">{messages.home.endOfFeed}</p>
+              )}
+            </div>
+          </>
+        )}
       </section>
     </main>
   );

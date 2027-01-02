@@ -7,14 +7,12 @@ export interface CategoryPillBarProps {
   categories: Category[];
   selectedSlug: string;
   onSelectCategory: (slug: string) => void;
-  compact?: boolean;
 }
 
 export function CategoryPillBar({
   categories,
   selectedSlug,
   onSelectCategory,
-  compact = false,
 }: CategoryPillBarProps) {
   const { locale, messages } = useI18n();
 
@@ -22,18 +20,16 @@ export function CategoryPillBar({
     <div
       role="group"
       aria-label={messages.storyForm.categoryLabel}
-      className="journal-scrollbar flex items-center gap-2 overflow-x-auto py-1"
+      className="atlas-no-scrollbar flex w-full items-center gap-1 overflow-x-auto px-2.5 py-2 sm:justify-center"
     >
       <button
         type="button"
         aria-pressed={selectedSlug === ''}
         onClick={() => onSelectCategory('')}
-        className={`inline-flex shrink-0 items-center rounded-pill border px-3.5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-          compact ? 'min-h-[36px] text-xs' : 'min-h-[40px] text-sm'
-        } ${
+        className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-sm ${
           selectedSlug === ''
-            ? 'border-accent bg-accent text-white shadow-sm'
-            : 'border-border-subtle bg-surface/90 text-text-secondary hover:border-accent/40 hover:text-text-primary'
+            ? 'bg-accent text-white shadow-sm'
+            : 'text-text-primary hover:bg-[var(--atlas-tab-hover-bg)]'
         }`}
       >
         {messages.home.allCategories}
@@ -49,20 +45,13 @@ export function CategoryPillBar({
             type="button"
             aria-pressed={isActive}
             onClick={() => onSelectCategory(isActive ? '' : cat.slug)}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-pill border px-3.5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              compact ? 'min-h-[36px] text-xs' : 'min-h-[40px] text-sm'
-            } ${
+            className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-sm ${
               isActive
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-border-subtle bg-surface/90 text-text-secondary hover:border-accent/40 hover:text-text-primary'
+                ? 'bg-accent text-white shadow-sm'
+                : 'text-text-primary hover:bg-[var(--atlas-tab-hover-bg)]'
             }`}
           >
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: cat.colorHex }}
-              aria-hidden="true"
-            />
-            <span>{name}</span>
+            {name}
           </button>
         );
       })}
